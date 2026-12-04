@@ -16,6 +16,7 @@ import {
     getSessionDetails,
     openVoteSession,
     closeVoteSession,
+    closeExpiredVoteSessions,
     castVote,
 } from '@/app/lib/top-recipe-vote';
 
@@ -98,20 +99,23 @@ export async function POST(request: Request) {
             const body = await request.json();
             const { action, category } = body;
 
-            if (!action || !category) {
-                return badRequest('Action and category are required');
+            if (!action) {
+                return badRequest('Action is required');
             }
 
-            if (!['week', 'month', 'year'].includes(category)) {
+            if (category && !['week', 'month', 'year'].includes(category)) {
                 return badRequest('Invalid category');
             }
 
             logger.info('api/top-recipe-vote POST (cron) - start', {
                 action,
-                category,
+                category: category ?? 'all',
             });
 
             if (action === 'open') {
+                if (!category) {
+                    return badRequest('Category is required for open action');
+                }
                 const session = await openVoteSession(category);
                 if (!session) {
                     return NextResponse.json({
@@ -121,14 +125,45 @@ export async function POST(request: Request) {
                 }
                 return NextResponse.json({ status: 'success', session });
             } else if (action === 'close') {
-                const session = await closeVoteSession(category);
-                if (!session) {
+                if (category) {
+                    const session = await closeVoteSession(category);
+                    if (!session) {
+                        return NextResponse.json({
+                            status: 'skipped',
+                            reason: 'No session found to close',
+                        });
+                    }
+                    return NextResponse.json({ status: 'success', session });
+                }
+
+                const closedSessions = await closeExpiredVoteSessions();
+                if (closedSessions.length === 0) {
                     return NextResponse.json({
                         status: 'skipped',
-                        reason: 'No session found to close',
+                        reason: 'No expired sessions found to close',
+                        closedSessions: [],
                     });
                 }
-                return NextResponse.json({ status: 'success', session });
+                return NextResponse.json({
+                    status: 'success',
+                    closedSessions,
+                });
+            } else if (action === 'close-expired') {
+                const closedSessions = await closeExpiredVoteSessions(
+                    new Date(),
+                    category
+                );
+                if (closedSessions.length === 0) {
+                    return NextResponse.json({
+                        status: 'skipped',
+                        reason: 'No expired sessions found to close',
+                        closedSessions: [],
+                    });
+                }
+                return NextResponse.json({
+                    status: 'success',
+                    closedSessions,
+                });
             } else {
                 return badRequest('Invalid action');
             }

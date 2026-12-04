@@ -2,13 +2,15 @@ name: Close Top Recipe Voting Sessions
 
 on:
   schedule:
-    - cron: '30 4 * * 2'      # Tuesday 04:30 UTC -> close week vote
-    - cron: '30 4 2 * *'      # 2nd of month 04:30 UTC -> close month vote
-    - cron: '30 4 2 1 *'      # Jan 2nd 04:30 UTC -> close year vote
+    # Sweep expired open voting sessions twice daily (01:23 and 13:23 UTC)
+    # Off-peak minutes avoid :00/:30 GitHub Actions queue spikes, and running
+    # daily ensures delayed or dropped runs never leave a session stuck open.
+    - cron: '23 1 * * *'
+    - cron: '23 13 * * *'
   workflow_dispatch:
     inputs:
       category:
-        description: 'Category to close (leave empty for automatic detection)'
+        description: 'Category to force-close immediately (leave empty to close all expired sessions)'
         required: false
         default: ''
         type: choice
@@ -40,32 +42,9 @@ jobs:
               -H "Content-Type: application/json" \
               -d "{\"action\": \"close\", \"category\": \"$CATEGORY\"}"
           else
-            echo "Automatically detecting categories to close based on date..."
-            
-            # Check if Tuesday (1 = Monday, 2 = Tuesday, ..., 7 = Sunday)
-            if [ "$(date +%u)" -eq 2 ]; then
-              echo "Today is Tuesday. Closing week category..."
-              curl -s -f -X POST "$JORBITES_URL/api/top-recipe-vote" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d '{"action": "close", "category": "week"}'
-            fi
-
-            # Check if 2nd of month
-            if [ "$(date +%d)" -eq "02" ]; then
-              echo "Today is the 2nd of the month. Closing month category..."
-              curl -s -f -X POST "$JORBITES_URL/api/top-recipe-vote" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d '{"action": "close", "category": "month"}'
-            fi
-
-            # Check if January 2nd
-            if [ "$(date +%m%d)" -eq "0102" ]; then
-              echo "Today is January 2nd. Closing year category..."
-              curl -s -f -X POST "$JORBITES_URL/api/top-recipe-vote" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d '{"action": "close", "category": "year"}'
-            fi
+            echo "Closing all expired open voting sessions..."
+            curl -s -f -X POST "$JORBITES_URL/api/top-recipe-vote" \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              -H "Content-Type: application/json" \
+              -d '{"action": "close"}'
           fi

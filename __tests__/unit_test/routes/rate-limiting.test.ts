@@ -63,6 +63,7 @@ jest.mock('@/app/lib/top-recipe-vote', () => ({
     getSessionDetails: jest.fn(),
     openVoteSession: jest.fn(),
     closeVoteSession: jest.fn(),
+    closeExpiredVoteSessions: jest.fn(),
     castVote: jest.fn(),
 }));
 
