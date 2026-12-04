@@ -2,8 +2,8 @@ name: Weekly Challenge Notification
 
 on:
   schedule:
-    # Run every Monday at 04:30 UTC (06:30 Europe/Madrid in summer CEST / 05:30 CET in winter)
-    - cron: '30 4 * * 1'
+    # Run every Monday at 01:11 UTC (off-peak minute, earlier to absorb GitHub Actions queue delays)
+    - cron: '11 1 * * 1'
   workflow_dispatch:
 
 jobs:

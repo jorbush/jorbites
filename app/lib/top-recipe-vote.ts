@@ -18,6 +18,25 @@ import sendNotification from '@/app/actions/sendNotification';
 import { NotificationType } from '@/app/types/notification';
 import { RecipeVoteSession } from '@prisma/client';
 
+export const VOTE_SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+const BADGE_FORGE_TIMEOUT_MS = 5000;
+
+export function isSessionExpired(
+    session: Pick<RecipeVoteSession, 'status' | 'startedAt'>,
+    now: Date = new Date()
+): boolean {
+    if (session.status !== 'voting' || !session.startedAt) {
+        return false;
+    }
+
+    const startedAtMs = new Date(session.startedAt).getTime();
+    if (Number.isNaN(startedAtMs)) {
+        return false;
+    }
+
+    return now.getTime() - startedAtMs >= VOTE_SESSION_DURATION_MS;
+}
+
 function getTargetDate(category: string, referenceDate: Date): Date {
     switch (category) {
         case 'week':
@@ -111,6 +130,9 @@ export async function openVoteSession(
         referenceDate,
     });
 
+    // Ensure any stale expired session in this category is closed before opening a new one
+    await closeExpiredVoteSessions(referenceDate, category);
+
     const targetDate = getTargetDate(category, referenceDate);
     const periodKey = getPeriodKey(category, targetDate);
 
@@ -180,7 +202,8 @@ export async function openVoteSession(
 export async function castVote(
     userId: string,
     sessionId: string,
-    recipeId: string
+    recipeId: string,
+    referenceDate: Date = new Date()
 ) {
     logger.info('lib/top-recipe-vote castVote - start', {
         userId,
@@ -197,6 +220,29 @@ export async function castVote(
     }
 
     if (session.status !== 'voting') {
+        throw new Error('Voting is closed for this session');
+    }
+
+    if (isSessionExpired(session, referenceDate)) {
+        logger.info(
+            'lib/top-recipe-vote castVote - session expired, auto-closing',
+            {
+                sessionId: session.id,
+                category: session.category,
+                periodKey: session.periodKey,
+            }
+        );
+        try {
+            await finalizeVoteSession(session, referenceDate);
+        } catch (closeError: any) {
+            logger.error(
+                'lib/top-recipe-vote castVote - failed to auto-close expired session',
+                {
+                    sessionId: session.id,
+                    error: closeError.message,
+                }
+            );
+        }
         throw new Error('Voting is closed for this session');
     }
 
@@ -250,42 +296,19 @@ export async function castVote(
     return vote;
 }
 
-export async function closeVoteSession(
-    category: string,
-    referenceDate: Date = new Date()
-) {
-    logger.info('lib/top-recipe-vote closeVoteSession - start', {
-        category,
-        referenceDate,
-    });
-
-    const targetDate = getTargetDate(category, referenceDate);
-    const periodKey = getPeriodKey(category, targetDate);
-
-    const session = await prisma.recipeVoteSession.findUnique({
-        where: {
-            category_periodKey: {
-                category,
-                periodKey,
-            },
-        },
-    });
-
-    if (!session) {
-        logger.info(
-            'lib/top-recipe-vote closeVoteSession - no session found to close',
-            { category, periodKey }
-        );
-        return null;
-    }
-
+export async function finalizeVoteSession(
+    session: RecipeVoteSession,
+    now: Date = new Date()
+): Promise<RecipeVoteSession> {
     if (session.status === 'closed') {
         logger.info(
-            'lib/top-recipe-vote closeVoteSession - session already closed',
+            'lib/top-recipe-vote finalizeVoteSession - session already closed',
             { sessionId: session.id }
         );
         return session;
     }
+
+    const { category, periodKey } = session;
 
     // Fetch vote counts and candidate recipes in parallel
     const [voteCounts, recipes] = await Promise.all([
@@ -336,6 +359,51 @@ export async function closeVoteSession(
         throw new Error('No candidates found to determine a winner');
     }
 
+    // Atomic Compare-And-Set (CAS) update so concurrent cron / lazy-close callers
+    // never award badges or send VOTATION_RESULT notifications more than once.
+    const casResult = await prisma.recipeVoteSession.updateMany({
+        where: {
+            id: session.id,
+            status: 'voting',
+        },
+        data: {
+            status: 'closed',
+            winnerId: winner.id,
+            closedAt: now,
+        },
+    });
+
+    if (casResult.count === 0) {
+        logger.info(
+            'lib/top-recipe-vote finalizeVoteSession - session already closed concurrently',
+            { sessionId: session.id }
+        );
+        const latestSession = await prisma.recipeVoteSession.findUnique({
+            where: { id: session.id },
+        });
+        return (
+            latestSession ?? {
+                ...session,
+                status: 'closed',
+                winnerId: winner.id,
+                closedAt: now,
+            }
+        );
+    }
+
+    const updatedSession: RecipeVoteSession = {
+        ...session,
+        status: 'closed',
+        winnerId: winner.id,
+        closedAt: now,
+    };
+
+    logger.info('lib/top-recipe-vote closeVoteSession - winner determined', {
+        sessionId: session.id,
+        winnerId: winner.id,
+        winnerUserId: winner.userId,
+    });
+
     const winnerCategories = winner.categories ?? [];
     const hasAwardWinning = winnerCategories.some(
         (cat) => cat.toLowerCase() === 'award-winning'
@@ -372,22 +440,6 @@ export async function closeVoteSession(
         }
     }
 
-    // Update the session in DB
-    const updatedSession = await prisma.recipeVoteSession.update({
-        where: { id: session.id },
-        data: {
-            status: 'closed',
-            winnerId: winner.id,
-            closedAt: new Date(),
-        },
-    });
-
-    logger.info('lib/top-recipe-vote closeVoteSession - winner determined', {
-        sessionId: session.id,
-        winnerId: winner.id,
-        winnerUserId: winner.userId,
-    });
-
     // Award badge via Badge Forge
     try {
         const badgeForgePayload = {
@@ -406,6 +458,7 @@ export async function closeVoteSession(
                 },
                 body: JSON.stringify(badgeForgePayload),
                 cache: 'no-store',
+                signal: AbortSignal.timeout(BADGE_FORGE_TIMEOUT_MS),
             }
         );
 
@@ -453,7 +506,122 @@ export async function closeVoteSession(
     return updatedSession;
 }
 
-export async function getActiveSession(category: string) {
+export async function closeVoteSession(
+    category: string,
+    referenceDate: Date = new Date()
+) {
+    logger.info('lib/top-recipe-vote closeVoteSession - start', {
+        category,
+        referenceDate,
+    });
+
+    // Prefer any currently open voting session in this category regardless of
+    // what day/period the close trigger runs on.
+    const openSession = await prisma.recipeVoteSession.findFirst({
+        where: {
+            category,
+            status: 'voting',
+        },
+        orderBy: {
+            startedAt: 'asc',
+        },
+    });
+
+    if (openSession) {
+        return finalizeVoteSession(openSession, referenceDate);
+    }
+
+    // Fall back to checking the current period's session for idempotent reporting
+    const targetDate = getTargetDate(category, referenceDate);
+    const periodKey = getPeriodKey(category, targetDate);
+
+    const existingSession = await prisma.recipeVoteSession.findUnique({
+        where: {
+            category_periodKey: {
+                category,
+                periodKey,
+            },
+        },
+    });
+
+    if (existingSession) {
+        logger.info(
+            'lib/top-recipe-vote closeVoteSession - session already closed',
+            { sessionId: existingSession.id }
+        );
+        return existingSession;
+    }
+
+    logger.info(
+        'lib/top-recipe-vote closeVoteSession - no session found to close',
+        { category, periodKey }
+    );
+    return null;
+}
+
+export async function closeExpiredVoteSessions(
+    referenceDate: Date = new Date(),
+    category?: string
+): Promise<RecipeVoteSession[]> {
+    const expirationCutoff = new Date(
+        referenceDate.getTime() - VOTE_SESSION_DURATION_MS
+    );
+
+    const expiredSessions = await prisma.recipeVoteSession.findMany({
+        where: {
+            ...(category ? { category } : {}),
+            status: 'voting',
+            startedAt: {
+                lte: expirationCutoff,
+            },
+        },
+        orderBy: {
+            startedAt: 'asc',
+        },
+    });
+
+    if (expiredSessions.length === 0) {
+        logger.info(
+            'lib/top-recipe-vote closeExpiredVoteSessions - no expired sessions found',
+            { category: category ?? 'all', referenceDate }
+        );
+        return [];
+    }
+
+    const results = await Promise.allSettled(
+        expiredSessions.map((session) =>
+            finalizeVoteSession(session, referenceDate)
+        )
+    );
+
+    const closedSessions: RecipeVoteSession[] = [];
+    results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+            closedSessions.push(result.value);
+            return;
+        }
+        const session = expiredSessions[index];
+        logger.error(
+            'lib/top-recipe-vote closeExpiredVoteSessions - failed to close session',
+            {
+                sessionId: session.id,
+                category: session.category,
+                periodKey: session.periodKey,
+                error:
+                    result.reason instanceof Error
+                        ? result.reason.message
+                        : String(result.reason),
+            }
+        );
+    });
+
+    return closedSessions;
+}
+
+export async function getActiveSession(
+    category: string,
+    referenceDate: Date = new Date()
+) {
     logger.info('lib/top-recipe-vote getActiveSession - start', { category });
 
     const openSession = await prisma.recipeVoteSession.findFirst({
@@ -467,7 +635,29 @@ export async function getActiveSession(category: string) {
     });
 
     if (openSession) {
-        return openSession;
+        if (isSessionExpired(openSession, referenceDate)) {
+            logger.info(
+                'lib/top-recipe-vote getActiveSession - open session expired, auto-closing',
+                {
+                    sessionId: openSession.id,
+                    category,
+                    periodKey: openSession.periodKey,
+                }
+            );
+            try {
+                return await finalizeVoteSession(openSession, referenceDate);
+            } catch (error: any) {
+                logger.error(
+                    'lib/top-recipe-vote getActiveSession - failed to auto-close expired session',
+                    {
+                        sessionId: openSession.id,
+                        error: error.message,
+                    }
+                );
+            }
+        } else {
+            return openSession;
+        }
     }
 
     const closedSession = await prisma.recipeVoteSession.findFirst({
