@@ -588,26 +588,32 @@ export async function closeExpiredVoteSessions(
         return [];
     }
 
+    const results = await Promise.allSettled(
+        expiredSessions.map((session) =>
+            finalizeVoteSession(session, referenceDate)
+        )
+    );
+
     const closedSessions: RecipeVoteSession[] = [];
-    for (const session of expiredSessions) {
-        try {
-            const closedSession = await finalizeVoteSession(
-                session,
-                referenceDate
-            );
-            closedSessions.push(closedSession);
-        } catch (error: any) {
-            logger.error(
-                'lib/top-recipe-vote closeExpiredVoteSessions - failed to close session',
-                {
-                    sessionId: session.id,
-                    category: session.category,
-                    periodKey: session.periodKey,
-                    error: error.message,
-                }
-            );
+    results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+            closedSessions.push(result.value);
+            return;
         }
-    }
+        const session = expiredSessions[index];
+        logger.error(
+            'lib/top-recipe-vote closeExpiredVoteSessions - failed to close session',
+            {
+                sessionId: session.id,
+                category: session.category,
+                periodKey: session.periodKey,
+                error:
+                    result.reason instanceof Error
+                        ? result.reason.message
+                        : String(result.reason),
+            }
+        );
+    });
 
     return closedSessions;
 }

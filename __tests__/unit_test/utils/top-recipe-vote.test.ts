@@ -581,6 +581,55 @@ describe('Top Recipe Vote Business Logic', () => {
             expect(closed).toEqual([]);
             expect(prisma.recipeVoteSession.updateMany).not.toHaveBeenCalled();
         });
+
+        it('should isolate failures and still close other expired sessions', async () => {
+            const now = new Date('2026-12-03T10:00:00.000Z');
+            const expiredSessions = [
+                {
+                    id: 'session-fail',
+                    category: 'week',
+                    periodKey: '2026-W48',
+                    candidates: ['r1'],
+                    status: 'voting',
+                    startedAt: new Date('2026-12-01T00:00:00.000Z'),
+                },
+                {
+                    id: 'session-ok',
+                    category: 'month',
+                    periodKey: '2026-11',
+                    candidates: ['r2'],
+                    status: 'voting',
+                    startedAt: new Date('2026-12-01T01:00:00.000Z'),
+                },
+            ];
+            vi.mocked(prisma.recipeVoteSession.findMany).mockResolvedValueOnce(
+                expiredSessions as any
+            );
+            vi.mocked(prisma.recipeVote.groupBy)
+                .mockRejectedValueOnce(new Error('DB transient error'))
+                .mockResolvedValueOnce([
+                    { recipeId: 'r2', _count: { recipeId: 7 } },
+                ] as any);
+            vi.mocked(prisma.recipe.findMany)
+                .mockResolvedValueOnce([] as any)
+                .mockResolvedValueOnce([
+                    {
+                        id: 'r2',
+                        numLikes: 15,
+                        userId: 'u2',
+                        title: 'Winning Dish',
+                    },
+                ] as any);
+
+            const closed = await closeExpiredVoteSessions(now);
+
+            expect(closed).toHaveLength(1);
+            expect(closed[0]).toMatchObject({
+                id: 'session-ok',
+                status: 'closed',
+                winnerId: 'r2',
+            });
+        });
     });
 
     describe('getActiveSession', () => {
