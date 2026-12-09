@@ -71,11 +71,176 @@ const formatBudgetSummary = (
     return parts.join(' & ');
 };
 
+const translateWithParams = (
+    t: any,
+    key: string,
+    params: Record<string, string>,
+    fallback: string
+): string => {
+    const value = t?.(key, { ...params, defaultValue: fallback });
+    if (!value || value === key) {
+        return fallback;
+    }
+    return String(value);
+};
+
+const formatBudgetHintText = (
+    remainingBudget: RemainingMacroBudget,
+    suggestedSlot: string | null,
+    isOwner: boolean,
+    t: any
+): string => {
+    const budgetSummary = formatBudgetSummary(remainingBudget, t);
+    if (!remainingBudget.hasRemaining || !budgetSummary) {
+        return '';
+    }
+
+    if (isOwner && suggestedSlot) {
+        const translatedMeal = translateOrFallback(
+            t,
+            suggestedSlot,
+            suggestedSlot
+        );
+        return translateWithParams(
+            t,
+            'need_for_meal',
+            { budget: budgetSummary, meal: translatedMeal },
+            `Need ${budgetSummary} for ${translatedMeal}`
+        );
+    }
+
+    return translateWithParams(
+        t,
+        'remaining_budget_summary',
+        { budget: budgetSummary },
+        `Remaining: ${budgetSummary}`
+    );
+};
+
 const getProgressGridClass = (count: number): string => {
     if (count <= 1) return 'grid-cols-1';
     if (count === 2) return 'grid-cols-1 sm:grid-cols-2';
     if (count === 3) return 'grid-cols-1 sm:grid-cols-3';
     return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+};
+
+interface GoalStatusLabelProps {
+    hasRemaining: boolean;
+    budgetHintText: string;
+    t: any;
+}
+
+const GoalStatusLabel: React.FC<GoalStatusLabelProps> = ({
+    hasRemaining,
+    budgetHintText,
+    t,
+}) => {
+    if (!hasRemaining) {
+        return (
+            <span
+                data-testid="day-goal-reached"
+                className="inline-flex items-center gap-1.5 font-semibold text-neutral-700 dark:text-neutral-200"
+            >
+                <FiCheckCircle
+                    size={14}
+                    className="dark:text-green-450 shrink-0 text-green-500"
+                    aria-hidden="true"
+                />
+                <span>
+                    {translateOrFallback(
+                        t,
+                        'daily_goal_reached',
+                        'Daily goal reached'
+                    )}
+                </span>
+            </span>
+        );
+    }
+
+    return (
+        <>
+            <FiTarget
+                size={14}
+                className="dark:text-green-450 shrink-0 text-green-500"
+                aria-hidden="true"
+            />
+            <span
+                data-testid="day-remaining-hint"
+                className="font-medium text-neutral-600 dark:text-neutral-300"
+            >
+                {budgetHintText ||
+                    translateOrFallback(
+                        t,
+                        'daily_goal_progress',
+                        'Daily goal progress'
+                    )}
+            </span>
+        </>
+    );
+};
+
+interface MacroGoalBarProps {
+    item: MacroProgressItem;
+    t: any;
+}
+
+const MacroGoalBar: React.FC<MacroGoalBarProps> = ({ item, t }) => {
+    const spec = MACRO_GOAL_SPECS[item.key];
+    const label = translateOrFallback(t, spec.labelKey, spec.fallbackLabel);
+    const isOver = item.status === 'over';
+
+    return (
+        <div
+            data-testid={`day-goal-item-${item.key}`}
+            className="flex flex-col gap-1"
+        >
+            <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="font-medium text-neutral-600 dark:text-neutral-300">
+                    {label}
+                </span>
+                <span className="tabular-nums">
+                    <span
+                        className={
+                            isOver
+                                ? 'font-semibold text-amber-700 dark:text-amber-400'
+                                : 'font-semibold text-neutral-900 dark:text-white'
+                        }
+                    >
+                        {item.current}
+                    </span>
+                    <span className="text-neutral-500 dark:text-neutral-400">
+                        {` / ${item.target}${spec.unit}`}
+                    </span>
+                    {isOver && (
+                        <span className="ml-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                            {`(+${item.overBy})`}
+                        </span>
+                    )}
+                </span>
+            </div>
+
+            <div
+                role="progressbar"
+                aria-valuenow={item.current}
+                aria-valuemin={0}
+                aria-valuemax={item.target}
+                aria-label={String(
+                    `${label}: ${item.current} / ${item.target}${spec.unit}`
+                )}
+                data-testid={`day-goal-bar-${item.key}`}
+                className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200/80 dark:bg-neutral-700/70"
+            >
+                <div
+                    style={{ width: `${item.clampedPercent}%` }}
+                    className={`h-full rounded-full transition-all duration-300 ${
+                        isOver
+                            ? 'bg-amber-400 dark:bg-amber-500'
+                            : 'bg-green-450'
+                    }`}
+                />
+            </div>
+        </div>
+    );
 };
 
 export interface PlanningDayGoalProgressProps {
@@ -103,44 +268,17 @@ export const PlanningDayGoalProgress: React.FC<
         return null;
     }
 
-    const budgetSummary = formatBudgetSummary(remainingBudget, t);
     const canSuggest =
         remainingBudget.hasRemaining &&
         Boolean(onSuggestRecipes) &&
         (!isOwner || suggestedSlot !== null);
 
-    const translatedMeal = suggestedSlot
-        ? translateOrFallback(t, suggestedSlot, suggestedSlot)
-        : '';
-
-    const budgetHintText =
-        remainingBudget.hasRemaining && budgetSummary
-            ? isOwner && suggestedSlot
-                ? String(
-                      t?.('need_for_meal', {
-                          budget: budgetSummary,
-                          meal: translatedMeal,
-                          defaultValue: `Need ${budgetSummary} for ${translatedMeal}`,
-                      }) === 'need_for_meal'
-                          ? `Need ${budgetSummary} for ${translatedMeal}`
-                          : t?.('need_for_meal', {
-                                budget: budgetSummary,
-                                meal: translatedMeal,
-                                defaultValue: `Need ${budgetSummary} for ${translatedMeal}`,
-                            }) || `Need ${budgetSummary} for ${translatedMeal}`
-                  )
-                : String(
-                      t?.('remaining_budget_summary', {
-                          budget: budgetSummary,
-                          defaultValue: `Remaining: ${budgetSummary}`,
-                      }) === 'remaining_budget_summary'
-                          ? `Remaining: ${budgetSummary}`
-                          : t?.('remaining_budget_summary', {
-                                budget: budgetSummary,
-                                defaultValue: `Remaining: ${budgetSummary}`,
-                            }) || `Remaining: ${budgetSummary}`
-                  )
-            : '';
+    const budgetHintText = formatBudgetHintText(
+        remainingBudget,
+        suggestedSlot,
+        isOwner,
+        t
+    );
 
     const actionLabel = isOwner
         ? translateOrFallback(
@@ -161,44 +299,11 @@ export const PlanningDayGoalProgress: React.FC<
         >
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2 text-xs">
-                    {remainingBudget.hasRemaining ? (
-                        <>
-                            <FiTarget
-                                size={14}
-                                className="dark:text-green-450 shrink-0 text-green-500"
-                                aria-hidden="true"
-                            />
-                            <span
-                                data-testid="day-remaining-hint"
-                                className="font-medium text-neutral-600 dark:text-neutral-300"
-                            >
-                                {budgetHintText ||
-                                    translateOrFallback(
-                                        t,
-                                        'daily_goal_progress',
-                                        'Daily goal progress'
-                                    )}
-                            </span>
-                        </>
-                    ) : (
-                        <span
-                            data-testid="day-goal-reached"
-                            className="inline-flex items-center gap-1.5 font-semibold text-neutral-700 dark:text-neutral-200"
-                        >
-                            <FiCheckCircle
-                                size={14}
-                                className="dark:text-green-450 shrink-0 text-green-500"
-                                aria-hidden="true"
-                            />
-                            <span>
-                                {translateOrFallback(
-                                    t,
-                                    'daily_goal_reached',
-                                    'Daily goal reached'
-                                )}
-                            </span>
-                        </span>
-                    )}
+                    <GoalStatusLabel
+                        hasRemaining={remainingBudget.hasRemaining}
+                        budgetHintText={budgetHintText}
+                        t={t}
+                    />
                 </div>
 
                 {canSuggest && (
@@ -224,69 +329,13 @@ export const PlanningDayGoalProgress: React.FC<
             <div
                 className={`grid gap-2.5 ${getProgressGridClass(progressItems.length)}`}
             >
-                {progressItems.map((item) => {
-                    const spec = MACRO_GOAL_SPECS[item.key];
-                    const label = translateOrFallback(
-                        t,
-                        spec.labelKey,
-                        spec.fallbackLabel
-                    );
-                    const isOver = item.status === 'over';
-
-                    return (
-                        <div
-                            key={item.key}
-                            data-testid={`day-goal-item-${item.key}`}
-                            className="flex flex-col gap-1"
-                        >
-                            <div className="flex items-baseline justify-between gap-2 text-xs">
-                                <span className="font-medium text-neutral-600 dark:text-neutral-300">
-                                    {label}
-                                </span>
-                                <span className="tabular-nums">
-                                    <span
-                                        className={
-                                            isOver
-                                                ? 'font-semibold text-amber-700 dark:text-amber-400'
-                                                : 'font-semibold text-neutral-900 dark:text-white'
-                                        }
-                                    >
-                                        {item.current}
-                                    </span>
-                                    <span className="text-neutral-500 dark:text-neutral-400">
-                                        {` / ${item.target}${spec.unit}`}
-                                    </span>
-                                    {isOver && (
-                                        <span className="ml-1 text-[11px] font-medium text-amber-700 dark:text-amber-400">
-                                            {`(+${item.overBy})`}
-                                        </span>
-                                    )}
-                                </span>
-                            </div>
-
-                            <div
-                                role="progressbar"
-                                aria-valuenow={item.current}
-                                aria-valuemin={0}
-                                aria-valuemax={item.target}
-                                aria-label={String(
-                                    `${label}: ${item.current} / ${item.target}${spec.unit}`
-                                )}
-                                data-testid={`day-goal-bar-${item.key}`}
-                                className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200/80 dark:bg-neutral-700/70"
-                            >
-                                <div
-                                    style={{ width: `${item.clampedPercent}%` }}
-                                    className={`h-full rounded-full transition-all duration-300 ${
-                                        isOver
-                                            ? 'bg-amber-400 dark:bg-amber-500'
-                                            : 'bg-green-450'
-                                    }`}
-                                />
-                            </div>
-                        </div>
-                    );
-                })}
+                {progressItems.map((item) => (
+                    <MacroGoalBar
+                        key={item.key}
+                        item={item}
+                        t={t}
+                    />
+                ))}
             </div>
         </div>
     );
