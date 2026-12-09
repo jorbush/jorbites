@@ -2,9 +2,9 @@ name: Open Top Recipe Voting Sessions
 
 on:
   schedule:
-    - cron: '30 4 * * 1'      # Monday 04:30 UTC -> open week vote
-    - cron: '30 4 1 * *'      # 1st of month 04:30 UTC -> open month vote
-    - cron: '30 4 1 1 *'      # Jan 1st 04:30 UTC -> open year vote
+    - cron: '17 1 * * 1'      # Monday 01:17 UTC -> open week vote
+    - cron: '17 1 1 * *'      # 1st of month 01:17 UTC -> open month vote
+    - cron: '17 1 1 1 *'      # Jan 1st 01:17 UTC -> open year vote
   workflow_dispatch:
     inputs:
       category:
@@ -32,40 +32,53 @@ jobs:
             exit 1
           fi
 
-          CATEGORY="${{ github.event.inputs.category }}"
-          if [ -n "$CATEGORY" ]; then
-            echo "Manually opening vote session for category: $CATEGORY"
+          open_category() {
+            local cat="$1"
+            echo "Opening $cat category..."
             curl -s -f -X POST "$JORBITES_URL/api/top-recipe-vote" \
               -H "Authorization: Bearer $CRON_SECRET" \
               -H "Content-Type: application/json" \
-              -d "{\"action\": \"open\", \"category\": \"$CATEGORY\"}"
+              -d "{\"action\": \"open\", \"category\": \"$cat\"}"
+          }
+
+          CATEGORY="${{ github.event.inputs.category }}"
+          SCHEDULE="${{ github.event.schedule }}"
+
+          if [ -n "$CATEGORY" ]; then
+            echo "Manually opening vote session for category: $CATEGORY"
+            open_category "$CATEGORY"
+          elif [ -n "$SCHEDULE" ]; then
+            echo "Opening category matching schedule: $SCHEDULE"
+            case "$SCHEDULE" in
+              "17 1 * * 1")
+                open_category "week"
+                ;;
+              "17 1 1 * *")
+                open_category "month"
+                ;;
+              "17 1 1 1 *")
+                open_category "year"
+                ;;
+              *)
+                echo "Unknown schedule '$SCHEDULE'. Skipping."
+                exit 1
+                ;;
+            esac
           else
-            echo "Automatically detecting categories to open based on date..."
-            
+            echo "Automatically detecting categories to open based on UTC date..."
+
             # Check if Monday (1 = Monday, ..., 7 = Sunday)
-            if [ "$(date +%u)" -eq 1 ]; then
-              echo "Today is Monday. Opening week category..."
-              curl -s -f -X POST "$JORBITES_URL/api/top-recipe-vote" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d '{"action": "open", "category": "week"}'
+            if [ "$(date -u +%u)" = "1" ]; then
+              open_category "week"
             fi
 
             # Check if 1st of month
-            if [ "$(date +%d)" -eq "01" ]; then
-              echo "Today is the 1st of the month. Opening month category..."
-              curl -s -f -X POST "$JORBITES_URL/api/top-recipe-vote" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d '{"action": "open", "category": "month"}'
+            if [ "$(date -u +%d)" = "01" ]; then
+              open_category "month"
             fi
 
             # Check if January 1st
-            if [ "$(date +%m%d)" -eq "0101" ]; then
-              echo "Today is January 1st. Opening year category..."
-              curl -s -f -X POST "$JORBITES_URL/api/top-recipe-vote" \
-                -H "Authorization: Bearer $CRON_SECRET" \
-                -H "Content-Type: application/json" \
-                -d '{"action": "open", "category": "year"}'
+            if [ "$(date -u +%m%d)" = "0101" ]; then
+              open_category "year"
             fi
           fi

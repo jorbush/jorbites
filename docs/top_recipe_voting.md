@@ -82,20 +82,23 @@ Tracks the lifecycle of voting sessions.
 ## Core Workflows
 
 ### 1. Opening a Voting Session (Cron)
-- **Schedule**: Mondays at 04:30 UTC (week), 1st of month (month), Jan 1st (year).
+- **Schedule**: Mondays at 01:17 UTC (week), 1st of month at 01:17 UTC (month), Jan 1st at 01:17 UTC (year). The workflow matches `github.event.schedule` so delayed runs still open the intended category even if execution slips past UTC midnight.
 - **Candidates**: Fetches the top-10 most liked recipes created during the previous period (e.g. previous Monday 00:00 to Sunday 23:59:59.999).
 - **Minimum Limit**: Must have **at least 4 recipes** created during that period. If fewer than 4 exist, the session creation is skipped.
+- **Stale Cleanup**: Before opening a new session, any previously expired open session in the same category is closed automatically.
 - **Notification**: Triggers a `NEW_VOTATION` notification to announce the new vote.
 
 ### 2. Casting a Vote
 - Users must be authenticated to vote.
 - The system verifies that:
-  - The voting session exists and has a `"voting"` status.
+  - The voting session exists, has a `"voting"` status, and has not exceeded its 24-hour voting window (`VOTE_SESSION_DURATION_MS`). If expired, the session is lazily closed and the vote is rejected.
   - The voted recipe is in the session's `candidates` array.
 - Users can change their vote; the vote record is upserted atomically.
 
-### 3. Closing a Session and Awarding Badges (Cron)
-- **Schedule**: Tuesdays at 04:30 UTC (week), 2nd of month (month), Jan 2nd (year) — exactly 24 hours after opening.
+### 3. Closing a Session and Awarding Badges (Cron + Lazy Fallback)
+- **Schedule**: Twice daily at 01:23 UTC and 13:23 UTC (`{ "action": "close" }` without `category`), sweeping all open sessions whose `startedAt` is at least 24 hours old across every category regardless of day or date. Manual `workflow_dispatch` with a specific `category` force-closes that category's open session immediately.
+- **Lazy Auto-Close Fallback**: Even if GitHub Actions is down or drops scheduled jobs, `getActiveSession`, `castVote`, and `openVoteSession` detect expired open sessions (`now - startedAt >= 24h`) and finalize them automatically.
+- **Race-Safe Finalization**: Uses an atomic Compare-And-Set (`updateMany` matching `status: "voting"`) before applying side effects so concurrent cron runs and user requests never duplicate category updates, badges, or `VOTATION_RESULT` notifications.
 - **Winner Determination**:
   1. Counts votes grouped by `recipeId`.
   2. Selects the candidate with the highest vote count.
@@ -111,9 +114,9 @@ Tracks the lifecycle of voting sessions.
 ### Next.js App (`jorbites`)
 | Endpoint | Method | Headers | Body | Description |
 |---|---|---|---|---|
-| `/api/top-recipe-vote` | `GET` | Cookie Auth (Optional) | Query: `?category=week` | Returns the active session (with candidates, vote counts, and winner info) and the current user's vote if logged in. |
+| `/api/top-recipe-vote` | `GET` | Cookie Auth (Optional) | Query: `?category=week` | Returns the active session (auto-closing it if expired, with candidates, vote counts, and winner info) and the current user's vote if logged in. |
 | `/api/top-recipe-vote` | `POST` | Cookie Auth (Required) | `{ sessionId, recipeId }` | Casts or changes a user's vote. |
-| `/api/top-recipe-vote` | `POST` | `Authorization: Bearer <CRON_SECRET>` | `{ action: "open"/"close", category }` | Triggers the cron jobs to open or close sessions. |
+| `/api/top-recipe-vote` | `POST` | `Authorization: Bearer <CRON_SECRET>` | `{ action: "open", category }` / `{ action: "close", category? }` / `{ action: "close-expired", category? }` | Opens a category session, force-closes a category's open session, or sweeps all expired open sessions. |
 
 ### Badge Forge (`badge_forge`)
 | Endpoint | Method | Headers | Body | Description |

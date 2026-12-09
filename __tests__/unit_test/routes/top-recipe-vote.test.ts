@@ -9,6 +9,7 @@ jest.mock('@/app/lib/top-recipe-vote', () => ({
     getSessionDetails: jest.fn(),
     openVoteSession: jest.fn(),
     closeVoteSession: jest.fn(),
+    closeExpiredVoteSessions: jest.fn(),
     castVote: jest.fn(),
 }));
 
@@ -35,6 +36,7 @@ import {
     getSessionDetails,
     openVoteSession,
     closeVoteSession,
+    closeExpiredVoteSessions,
     castVote,
 } from '@/app/lib/top-recipe-vote';
 import getCurrentUser from '@/app/actions/getCurrentUser';
@@ -219,6 +221,119 @@ describe('Top Recipe Vote API Route', () => {
                     session: mockSession,
                 });
                 expect(closeVoteSession).toHaveBeenCalledWith('week');
+            });
+
+            it('should sweep all expired sessions when close is called without category', async () => {
+                const req = new Request(
+                    'http://localhost:3000/api/top-recipe-vote',
+                    {
+                        method: 'POST',
+                        headers: { Authorization: 'Bearer test-secret' },
+                        body: JSON.stringify({
+                            action: 'close',
+                        }),
+                    }
+                );
+
+                const closedSessions = [
+                    {
+                        id: 'session-month',
+                        category: 'month',
+                        status: 'closed',
+                    },
+                ];
+                (closeExpiredVoteSessions as jest.Mock).mockResolvedValueOnce(
+                    closedSessions
+                );
+
+                const res = await topRecipeVotePOST(req);
+                const data = await res.json();
+
+                expect(res.status).toBe(200);
+                expect(data).toEqual({
+                    status: 'success',
+                    closedSessions,
+                });
+                expect(closeExpiredVoteSessions).toHaveBeenCalledTimes(1);
+                expect(closeVoteSession).not.toHaveBeenCalled();
+            });
+
+            it('should return skipped when close sweep finds no expired sessions', async () => {
+                const req = new Request(
+                    'http://localhost:3000/api/top-recipe-vote',
+                    {
+                        method: 'POST',
+                        headers: { Authorization: 'Bearer test-secret' },
+                        body: JSON.stringify({
+                            action: 'close',
+                        }),
+                    }
+                );
+
+                (closeExpiredVoteSessions as jest.Mock).mockResolvedValueOnce(
+                    []
+                );
+
+                const res = await topRecipeVotePOST(req);
+                const data = await res.json();
+
+                expect(res.status).toBe(200);
+                expect(data.status).toBe('skipped');
+                expect(data.closedSessions).toEqual([]);
+            });
+
+            it('should support close-expired action with optional category filter', async () => {
+                const req = new Request(
+                    'http://localhost:3000/api/top-recipe-vote',
+                    {
+                        method: 'POST',
+                        headers: { Authorization: 'Bearer test-secret' },
+                        body: JSON.stringify({
+                            action: 'close-expired',
+                            category: 'month',
+                        }),
+                    }
+                );
+
+                const closedSessions = [
+                    {
+                        id: 'session-month',
+                        category: 'month',
+                        status: 'closed',
+                    },
+                ];
+                (closeExpiredVoteSessions as jest.Mock).mockResolvedValueOnce(
+                    closedSessions
+                );
+
+                const res = await topRecipeVotePOST(req);
+                const data = await res.json();
+
+                expect(res.status).toBe(200);
+                expect(data).toEqual({
+                    status: 'success',
+                    closedSessions,
+                });
+                expect(closeExpiredVoteSessions).toHaveBeenCalledWith(
+                    expect.any(Date),
+                    'month'
+                );
+            });
+
+            it('should return 400 when open action is missing category', async () => {
+                const req = new Request(
+                    'http://localhost:3000/api/top-recipe-vote',
+                    {
+                        method: 'POST',
+                        headers: { Authorization: 'Bearer test-secret' },
+                        body: JSON.stringify({
+                            action: 'open',
+                        }),
+                    }
+                );
+
+                const res = await topRecipeVotePOST(req);
+                expect(res.status).toBe(400);
             });
         });
 

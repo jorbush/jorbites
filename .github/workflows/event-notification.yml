@@ -2,8 +2,8 @@ name: Event Notification Cron Job
 
 on:
   schedule:
-    # Run at 08:00 UTC daily
-    - cron: '0 8 * * *'
+    # Run at 05:13 UTC daily (off-peak minute, earlier to absorb GitHub Actions queue delays)
+    - cron: '13 5 * * *'
   workflow_dispatch:
 
 jobs:

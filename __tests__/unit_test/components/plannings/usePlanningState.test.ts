@@ -130,21 +130,34 @@ describe('usePlanningState hook', () => {
             title: 'Pasta',
             imageSrc: '/pasta.png',
             ingredients: ['pasta', 'sauce'],
+            categories: ['Pasta'],
             description: 'Delicious pasta',
             user: { name: 'Chef Luigi' },
             calories: 450,
+            protein: 18,
+            carbohydrates: 65,
+            fat: 12,
+            fiber: 0,
+            difficulty: 'Easy',
+            dietaryTags: ['one-pot'],
+            allergens: ['gluten'],
         };
 
         await act(async () => {
             await result.current.handleRecipeSelect(mockSelectedRecipe);
         });
 
-        // The meals array should now contain our new meal with mapped calories
+        // The meals array should now contain our new meal with mapped nutrition & allergens
         const newMeal = result.current.meals.find(
             (m) => m.recipeId === 'rec-2'
         );
         expect(newMeal).toBeDefined();
         expect(newMeal.recipe.calories).toBe(450);
+        expect(newMeal.recipe.protein).toBe(18);
+        expect(newMeal.recipe.carbohydrates).toBe(65);
+        expect(newMeal.recipe.fat).toBe(12);
+        expect(newMeal.recipe.fiber).toBe(0);
+        expect(newMeal.recipe.allergens).toEqual(['gluten']);
         expect(result.current.groupedMeals['monday-lunch']).toHaveLength(1);
         expect(
             result.current.groupedMeals['monday-lunch'][0].recipe.calories
@@ -168,5 +181,115 @@ describe('usePlanningState hook', () => {
 
         expect(axios.delete).toHaveBeenCalledWith('/api/plannings/plan-123');
         expect(mockRefresh).toHaveBeenCalled();
+    });
+
+    it('updates dailyTargets via handleUpdatePlanning', async () => {
+        vi.mocked(axios.patch).mockResolvedValueOnce({ data: {} });
+
+        const { result } = renderHook(() =>
+            usePlanningState({
+                planning: mockPlanning,
+                currentUser: mockCurrentUser,
+            })
+        );
+
+        await act(async () => {
+            await result.current.handleUpdatePlanning({
+                name: 'Weekly Keto',
+                description: 'Low carb plan',
+                isPrivate: false,
+                targetCalories: 2000,
+                targetProtein: 140,
+                targetCarbohydrates: 100,
+                targetFat: 80,
+            });
+        });
+
+        expect(axios.patch).toHaveBeenCalledWith('/api/plannings/plan-123', {
+            name: 'Weekly Keto',
+            description: 'Low carb plan',
+            isPrivate: false,
+            targetCalories: 2000,
+            targetProtein: 140,
+            targetCarbohydrates: 100,
+            targetFat: 80,
+            meals: [
+                {
+                    day: 'monday',
+                    mealType: 'breakfast',
+                    recipeId: 'rec-1',
+                },
+            ],
+        });
+        expect(result.current.dailyTargets).toEqual({
+            targetCalories: 2000,
+            targetProtein: 140,
+            targetCarbohydrates: 100,
+            targetFat: 80,
+        });
+    });
+
+    it('opens RecipeSelectModal with remaining macro suggestionContext and allows switching slots', () => {
+        const { result } = renderHook(() =>
+            usePlanningState({
+                planning: mockPlanning,
+                currentUser: mockCurrentUser,
+            })
+        );
+
+        act(() => {
+            result.current.handleFillRemainingMacros('monday', 'dinner', {
+                remainingCalories: 500,
+                remainingProtein: 35,
+                remainingCarbohydrates: 60,
+                remainingFat: 20,
+                initialFilters: { maxCalories: 500, minProtein: 35 },
+                optionalFilters: { maxCarbohydrates: 60, maxFat: 20 },
+                hasRemaining: true,
+            });
+        });
+
+        expect(result.current.isRecipeSelectOpen).toBe(true);
+        expect(result.current.activeSlot).toEqual({
+            day: 'monday',
+            mealType: 'dinner',
+        });
+        expect(result.current.suggestionContext?.initialBudget).toEqual({
+            maxCalories: 500,
+            minProtein: 35,
+        });
+
+        act(() => {
+            result.current.suggestionContext?.onMealTypeChange?.('lunch');
+        });
+
+        expect(result.current.activeSlot).toEqual({
+            day: 'monday',
+            mealType: 'lunch',
+        });
+    });
+
+    it('prompts login when unauthenticated user clicks Fill Remaining Macros', () => {
+        const { result } = renderHook(() =>
+            usePlanningState({
+                planning: mockPlanning,
+                currentUser: null,
+            })
+        );
+
+        act(() => {
+            result.current.handleFillRemainingMacros('monday', 'dinner', {
+                remainingCalories: 500,
+                remainingProtein: 35,
+                remainingCarbohydrates: null,
+                remainingFat: null,
+                initialFilters: { maxCalories: 500, minProtein: 35 },
+                optionalFilters: {},
+                hasRemaining: true,
+            });
+        });
+
+        expect(mockLoginModal.onOpen).toHaveBeenCalled();
+        expect(result.current.isRecipeSelectOpen).toBe(false);
     });
 });

@@ -9,14 +9,51 @@ import {
 } from '@/app/utils/apiErrors';
 import { logger } from '@/app/lib/axiom/server';
 import { authenticatedRatelimit } from '@/app/lib/ratelimit';
+import {
+    buildRecipeWhereClause,
+    getPrismaOrderByClause,
+    ORDER_BY_OPTIONS,
+    OrderByType,
+    parseListParam,
+} from '@/app/utils/filter';
+
+const hasNumericParam = (value?: string): boolean =>
+    Boolean(value && /^\d+$/.test(value.trim()));
 
 export async function GET(request: Request) {
     try {
         const url = new URL(request.url);
-        const query = url.searchParams.get('q');
+        const query = url.searchParams.get('q') || '';
+        const trimmedQuery = query.trim();
         const type = url.searchParams.get('type') || 'all';
+        const difficulty = url.searchParams.get('difficulty') || undefined;
+        const dietaryTags = url.searchParams.get('dietaryTags') || undefined;
+        const excludeAllergens =
+            url.searchParams.get('excludeAllergens') || undefined;
+        const maxCalories = url.searchParams.get('maxCalories') || undefined;
+        const minProtein = url.searchParams.get('minProtein') || undefined;
+        const maxCarbohydrates =
+            url.searchParams.get('maxCarbohydrates') || undefined;
+        const maxFat = url.searchParams.get('maxFat') || undefined;
+        const rawOrderBy = url.searchParams.get('orderBy') || undefined;
+        const validatedOrderBy =
+            rawOrderBy &&
+            (ORDER_BY_OPTIONS as readonly string[]).includes(rawOrderBy)
+                ? (rawOrderBy as OrderByType)
+                : undefined;
 
-        if (!query || query.length < 2) {
+        const hasValidQuery = trimmedQuery.length >= 2;
+        const hasRecipeFilters = Boolean(
+            difficulty?.trim() ||
+            parseListParam(dietaryTags).length > 0 ||
+            parseListParam(excludeAllergens).length > 0 ||
+            hasNumericParam(maxCalories) ||
+            hasNumericParam(minProtein) ||
+            hasNumericParam(maxCarbohydrates) ||
+            hasNumericParam(maxFat)
+        );
+
+        if (!hasValidQuery && !(type === 'recipes' && hasRecipeFilters)) {
             return NextResponse.json({ users: [], recipes: [] });
         }
 
@@ -48,8 +85,9 @@ export async function GET(request: Request) {
         }
 
         logger.info('GET /api/search - start', {
-            query,
+            query: trimmedQuery,
             type,
+            hasRecipeFilters,
             userId: currentUser.id,
         });
 
@@ -67,6 +105,14 @@ export async function GET(request: Request) {
             imageSrc: string | null;
             userId: string;
             calories?: number | null;
+            protein?: number | null;
+            carbohydrates?: number | null;
+            fat?: number | null;
+            fiber?: number | null;
+            difficulty?: string | null;
+            dietaryTags?: string[];
+            allergens?: string[];
+            categories?: string[];
             ingredients?: string[];
             user: {
                 name: string | null;
@@ -77,11 +123,11 @@ export async function GET(request: Request) {
         let users: SearchedUser[] = [];
         let recipes: SearchedRecipe[] = [];
 
-        if (type === 'all' || type === 'users') {
+        if ((type === 'all' || type === 'users') && hasValidQuery) {
             users = await prisma.user.findMany({
                 where: {
                     name: {
-                        contains: query,
+                        contains: trimmedQuery,
                         mode: 'insensitive',
                     },
                     NOT: {
@@ -100,19 +146,40 @@ export async function GET(request: Request) {
         }
 
         if (type === 'all' || type === 'recipes') {
+            const recipeWhere = buildRecipeWhereClause({
+                search: hasValidQuery ? trimmedQuery : undefined,
+                difficulty,
+                dietaryTags,
+                excludeAllergens,
+                maxCalories,
+                minProtein,
+                maxCarbohydrates,
+                maxFat,
+                orderBy: validatedOrderBy,
+            });
+
+            const recipeOrderBy = validatedOrderBy
+                ? getPrismaOrderByClause(validatedOrderBy)
+                : hasRecipeFilters
+                  ? { createdAt: 'desc' as const }
+                  : undefined;
+
             recipes = await prisma.recipe.findMany({
-                where: {
-                    title: {
-                        contains: query,
-                        mode: 'insensitive',
-                    },
-                },
+                where: recipeWhere,
                 select: {
                     id: true,
                     title: true,
                     imageSrc: true,
                     userId: true,
                     calories: true,
+                    protein: true,
+                    carbohydrates: true,
+                    fat: true,
+                    fiber: true,
+                    difficulty: true,
+                    dietaryTags: true,
+                    allergens: true,
+                    categories: true,
                     ingredients: true,
                     user: {
                         select: {
@@ -121,12 +188,13 @@ export async function GET(request: Request) {
                         },
                     },
                 },
-                take: 5,
+                ...(recipeOrderBy ? { orderBy: recipeOrderBy } : {}),
+                take: hasRecipeFilters ? 12 : 5,
             });
         }
 
         logger.info('GET /api/search - success', {
-            query,
+            query: trimmedQuery,
             type,
             userCount: users.length,
             recipeCount: recipes.length,
