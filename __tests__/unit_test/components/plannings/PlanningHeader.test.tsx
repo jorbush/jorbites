@@ -200,7 +200,54 @@ describe('PlanningHeader', () => {
         const milkBadge = screen.getByTestId('plan-allergen-badge-milk');
         expect(milkBadge.getAttribute('title')).toContain('Oatmeal');
         expect(milkBadge.getAttribute('title')).toContain('Egg Omelette');
-        expect(screen.getByTestId('plan-allergen-disclaimer')).toBeDefined();
+        expect(
+            screen.getByTestId('plan-allergen-disclaimer-trigger')
+        ).toBeDefined();
+        expect(screen.queryByTestId('plan-allergen-disclaimer')).toBeNull();
+    });
+
+    it('shows plan allergen disclaimer inside a tooltip on hover or click', () => {
+        const meals = [
+            {
+                id: 'm1',
+                day: 'monday',
+                mealType: 'breakfast',
+                recipe: {
+                    id: 'r1',
+                    title: 'Oatmeal',
+                    allergens: ['gluten'],
+                },
+            },
+        ];
+
+        render(
+            <PlanningHeader
+                editedName="Weekly Keto"
+                editedDesc="Low carb plan"
+                planning={mockPlanning}
+                meals={meals}
+                mealsCount={meals.length}
+                language="en"
+                isOwner={true}
+                isPrivate={false}
+                isSaving={false}
+                togglePrivacy={togglePrivacy}
+                push={push}
+                t={t}
+            />
+        );
+
+        const trigger = screen.getByTestId('plan-allergen-disclaimer-trigger');
+        expect(screen.queryByTestId('plan-allergen-disclaimer')).toBeNull();
+
+        fireEvent.click(trigger);
+        const tooltip = screen.getByTestId('plan-allergen-disclaimer');
+        expect(tooltip).toBeDefined();
+        expect(tooltip.getAttribute('role')).toBe('tooltip');
+        expect(tooltip.textContent).toBe('allergen_disclaimer');
+
+        fireEvent.click(trigger);
+        expect(screen.queryByTestId('plan-allergen-disclaimer')).toBeNull();
     });
 
     it('renders configured daily nutrition goals in the summary even before meals are added', () => {
