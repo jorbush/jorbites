@@ -8,9 +8,13 @@ import DeleteRecipeModal from '@/app/components/modals/DeleteRecipeModal';
 
 interface DeleteRecipeButtonProps {
     id: string;
+    requiresTwoFactor?: boolean;
 }
 
-const DeleteRecipeButton: React.FC<DeleteRecipeButtonProps> = ({ id }) => {
+const DeleteRecipeButton: React.FC<DeleteRecipeButtonProps> = ({
+    id,
+    requiresTwoFactor = false,
+}) => {
     const [isOpen, setIsOpen] = useState(false);
 
     const { t } = useTranslation();
@@ -25,6 +29,7 @@ const DeleteRecipeButton: React.FC<DeleteRecipeButtonProps> = ({ id }) => {
                 open={isOpen}
                 setIsOpen={setIsOpen}
                 id={id}
+                requiresTwoFactor={requiresTwoFactor}
             />
             <div className="flex w-full flex-row items-center justify-center">
                 <div className="w-[240px]">
