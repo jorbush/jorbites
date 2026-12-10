@@ -20,7 +20,11 @@ import {
 import { logger } from '@/app/lib/axiom/server';
 import { validateRecipeUpdateData } from '@/app/utils/recipeValidation';
 import { SafeRecipe } from '@/app/types';
-import { authenticatedRatelimit } from '@/app/lib/ratelimit';
+import {
+    authenticatedRatelimit,
+    twoFactorRatelimit,
+} from '@/app/lib/ratelimit';
+import { verifyAndConsumeTwoFactorCode } from '@/app/utils/twoFactorVerification';
 import { Prisma } from '@prisma/client';
 
 interface IParams {
@@ -597,6 +601,71 @@ export async function DELETE(
 
         if (recipe.userId !== currentUser.id) {
             return forbiddenResponse('You can only delete your own recipes');
+        }
+
+        if (currentUser.twoFactorEnabled) {
+            if (
+                process.env.NODE_ENV === 'production' ||
+                process.env.ENV === 'production'
+            ) {
+                const { success, reset } = await twoFactorRatelimit.limit(
+                    `delete_recipe:${currentUser.id}`
+                );
+                if (!success) {
+                    const retryAfterSeconds = Math.max(
+                        1,
+                        Math.ceil((reset - Date.now()) / 1000)
+                    );
+                    return rateLimitExceeded(
+                        'Too many 2FA verification attempts. Please try again later.',
+                        retryAfterSeconds
+                    );
+                }
+            }
+
+            const twoFactorUser = await prisma.user.findUnique({
+                where: {
+                    id: currentUser.id,
+                },
+                select: {
+                    id: true,
+                    twoFactorEnabled: true,
+                    twoFactorSecret: true,
+                    twoFactorBackupCodes: true,
+                    twoFactorLastUsedStep: true,
+                },
+            });
+
+            if (
+                twoFactorUser?.twoFactorEnabled &&
+                twoFactorUser.twoFactorSecret
+            ) {
+                const body =
+                    typeof request.json === 'function'
+                        ? await request.json().catch(() => ({}))
+                        : {};
+                const twoFactorCode = (body as { twoFactorCode?: unknown })
+                    ?.twoFactorCode;
+
+                if (
+                    !twoFactorCode ||
+                    typeof twoFactorCode !== 'string' ||
+                    !twoFactorCode.trim()
+                ) {
+                    return badRequest(
+                        'Two-factor authentication code is required to delete your recipe'
+                    );
+                }
+
+                const verification = await verifyAndConsumeTwoFactorCode({
+                    user: twoFactorUser,
+                    code: twoFactorCode,
+                });
+
+                if (!verification.valid) {
+                    return badRequest('Invalid two-factor authentication code');
+                }
+            }
         }
 
         const imageUrls: string[] = [];

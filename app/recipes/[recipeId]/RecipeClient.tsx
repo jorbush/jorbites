@@ -228,7 +228,12 @@ const RecipeClient: React.FC<RecipeClientProps> = ({
                     {currentUser?.id === recipe.userId && (
                         <ClientOnly>
                             <EditRecipeButton recipe={recipe} />
-                            <DeleteRecipeButton id={recipe.id} />
+                            <DeleteRecipeButton
+                                id={recipe.id}
+                                requiresTwoFactor={Boolean(
+                                    currentUser.twoFactorEnabled
+                                )}
+                            />
                         </ClientOnly>
                     )}
                 </div>
