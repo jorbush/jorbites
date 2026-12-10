@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { FiActivity, FiAlertCircle, FiTarget } from 'react-icons/fi';
+import InfoTooltip from '@/app/components/utils/InfoTooltip';
 import {
     aggregateWeeklyNutrition,
     DailyNutritionTargets,
@@ -254,11 +255,28 @@ const PlanAllergensSummary: React.FC<PlanAllergensSummaryProps> = ({
         data-testid="plan-allergens-summary"
         className="flex flex-col gap-2"
     >
-        <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-neutral-600 uppercase dark:text-neutral-400">
-            <FiAlertCircle
-                size={14}
-                className="shrink-0 text-amber-600 dark:text-amber-400"
-                aria-hidden="true"
+        <div className="relative flex items-center gap-1.5 text-xs font-semibold tracking-wide text-neutral-600 uppercase dark:text-neutral-400">
+            <InfoTooltip
+                text={translateOrFallback(
+                    t,
+                    'allergen_disclaimer',
+                    'Automatically estimated from recipe ingredients and tags — may be incomplete. Always verify ingredients for food allergies.'
+                )}
+                ariaLabel={translateOrFallback(
+                    t,
+                    'allergen_disclaimer_label',
+                    'Allergen disclaimer'
+                )}
+                icon={
+                    <FiAlertCircle
+                        size={14}
+                        aria-hidden="true"
+                    />
+                }
+                triggerClassName="-ml-0.5 shrink-0 text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
+                anchorToParent
+                triggerTestId="plan-allergen-disclaimer-trigger"
+                tooltipTestId="plan-allergen-disclaimer"
             />
             <span>
                 {translateOrFallback(t, 'plan_allergens', 'Plan allergens')}
@@ -294,16 +312,6 @@ const PlanAllergensSummary: React.FC<PlanAllergensSummaryProps> = ({
                 );
             })}
         </div>
-        <p
-            className="text-xs text-neutral-500 dark:text-neutral-400"
-            data-testid="plan-allergen-disclaimer"
-        >
-            {translateOrFallback(
-                t,
-                'allergen_disclaimer',
-                'Automatically estimated from recipe ingredients and tags — may be incomplete. Always verify ingredients for food allergies.'
-            )}
-        </p>
     </div>
 );
 
