@@ -34,16 +34,19 @@ export async function generateMetadata(props: {
     }
 
     const ogImageUrl = createOGImageUrl(recipe.imageSrc);
+    const normalizedDescription = recipe.description
+        ?.replace(/\s+/g, ' ')
+        .trim();
+    const metaDescription = normalizedDescription
+        ? normalizedDescription.substring(0, 160)
+        : `${recipe.title} - Receta compartida en Jorbites`;
+
     return {
         title: `${recipe.title} | Jorbites`,
-        description:
-            recipe.description?.substring(0, 160) ||
-            'Receta compartida en Jorbites',
+        description: metaDescription,
         openGraph: {
             title: `${recipe.title} | Jorbites`,
-            description:
-                recipe.description?.substring(0, 160) ||
-                'Receta compartida en Jorbites',
+            description: metaDescription,
             images: [
                 {
                     url: ogImageUrl,

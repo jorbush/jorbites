@@ -1,7 +1,10 @@
 const FooterSkeleton = () => {
     return (
         <footer className="dark:bg-dark min-h-[230px] w-full border-t border-neutral-200 bg-white px-4 py-8 dark:border-neutral-800">
-            <div className="mx-auto max-w-6xl">
+            <div
+                className="mx-auto max-w-6xl"
+                data-nosnippet=""
+            >
                 <div className="flex flex-col items-center gap-6">
                     <div className="h-6 w-24 rounded-full bg-neutral-100 dark:bg-neutral-800"></div>
                     <div className="flex gap-6">

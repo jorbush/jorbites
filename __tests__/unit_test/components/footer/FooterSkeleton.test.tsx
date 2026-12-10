@@ -7,6 +7,9 @@ describe('FooterSkeleton', () => {
         const { container } = render(<FooterSkeleton />);
         const footer = container.querySelector('footer');
         expect(footer).not.toBeNull();
+        expect(footer?.firstElementChild?.hasAttribute('data-nosnippet')).toBe(
+            true
+        );
     });
 
     it('has the correct base styles', () => {
