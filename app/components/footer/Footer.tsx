@@ -49,7 +49,10 @@ const Footer = () => {
             className="dark:bg-dark w-full border-t border-neutral-200 bg-white px-4 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] dark:border-neutral-800"
             data-testid="footer"
         >
-            <div className="mx-auto max-w-6xl">
+            <div
+                className="mx-auto max-w-6xl"
+                data-nosnippet=""
+            >
                 <div className="flex flex-col items-center gap-6">
                     <FooterMenu />
                     <FooterPwaInstall />

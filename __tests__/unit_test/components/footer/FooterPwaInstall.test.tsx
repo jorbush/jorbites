@@ -38,7 +38,9 @@ describe('FooterPwaInstall', () => {
     it('renders the PWA install section container, title, and description without the PWA badge', () => {
         render(<FooterPwaInstall />);
 
-        expect(screen.getByTestId('footer-pwa-install')).toBeDefined();
+        const section = screen.getByTestId('footer-pwa-install');
+        expect(section).toBeDefined();
+        expect(section.hasAttribute('data-nosnippet')).toBe(true);
         expect(screen.getByText('footer_pwa_title')).toBeDefined();
         expect(screen.queryByText('footer_pwa_badge')).toBeNull();
         expect(screen.getByText('footer_pwa_description')).toBeDefined();

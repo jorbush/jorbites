@@ -158,6 +158,7 @@ const FooterPwaInstall: React.FC = () => {
             aria-label={String(t('footer_pwa_title'))}
             className="w-full max-w-4xl rounded-2xl border border-neutral-200/90 bg-neutral-50/70 p-4 transition-colors duration-200 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900/50"
             data-testid="footer-pwa-install"
+            data-nosnippet=""
         >
             <div className="flex flex-col gap-4">
                 <PwaHeader

@@ -1,7 +1,7 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import RecipePage from '@/app/recipes/[recipeId]/page';
+import RecipePage, { generateMetadata } from '@/app/recipes/[recipeId]/page';
 
 // Mocks
 vi.mock('@/app/actions/getCurrentUser', () => ({
@@ -77,5 +77,53 @@ describe('RecipePage', () => {
         );
 
         expect(getByTestId('recipe-client')).toBeDefined();
+    });
+
+    describe('generateMetadata', () => {
+        it('normalizes whitespace and truncates recipe description to 160 characters', async () => {
+            const getRecipeByIdMock =
+                await import('@/app/actions/getRecipeById');
+            vi.mocked(getRecipeByIdMock.default).mockResolvedValue({
+                id: '1',
+                title: 'Cuscús de verano',
+                description:
+                    '  Un plato\n\nfresco   y saludable para el verano.  ',
+                imageSrc: 'https://example.com/cuscus.jpg',
+            } as any);
+
+            const metadata = await generateMetadata({
+                params: Promise.resolve({ recipeId: '1' }),
+            });
+
+            expect(metadata.title).toBe('Cuscús de verano | Jorbites');
+            expect(metadata.description).toBe(
+                'Un plato fresco y saludable para el verano.'
+            );
+            expect(metadata.openGraph?.description).toBe(
+                'Un plato fresco y saludable para el verano.'
+            );
+        });
+
+        it('uses recipe title in fallback description when recipe description is empty or whitespace', async () => {
+            const getRecipeByIdMock =
+                await import('@/app/actions/getRecipeById');
+            vi.mocked(getRecipeByIdMock.default).mockResolvedValue({
+                id: '2',
+                title: 'Salsa de yogur griega',
+                description: '   ',
+                imageSrc: 'https://example.com/salsa.jpg',
+            } as any);
+
+            const metadata = await generateMetadata({
+                params: Promise.resolve({ recipeId: '2' }),
+            });
+
+            expect(metadata.description).toBe(
+                'Salsa de yogur griega - Receta compartida en Jorbites'
+            );
+            expect(metadata.openGraph?.description).toBe(
+                'Salsa de yogur griega - Receta compartida en Jorbites'
+            );
+        });
     });
 });

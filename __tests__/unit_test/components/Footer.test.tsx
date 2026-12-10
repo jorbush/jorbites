@@ -224,5 +224,16 @@ describe('<Footer />', () => {
             // FooterMenu is child 0, PWA install guide is child 1
             expect(footerContent?.children[1]).toBe(pwaSection);
         });
+
+        it('marks the footer container and PWA install guide with data-nosnippet', () => {
+            render(<Footer />);
+
+            const footer = screen.getByTestId('footer');
+            const innerContainer = footer.firstElementChild;
+            const pwaSection = screen.getByTestId('footer-pwa-install');
+
+            expect(innerContainer?.hasAttribute('data-nosnippet')).toBe(true);
+            expect(pwaSection.hasAttribute('data-nosnippet')).toBe(true);
+        });
     });
 });
