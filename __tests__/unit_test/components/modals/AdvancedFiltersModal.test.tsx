@@ -103,6 +103,12 @@ describe('<AdvancedFiltersModal />', () => {
             expect(screen.getByTestId('modal-title').textContent).toContain(
                 'Filter options'
             );
+            expect(
+                screen.getByTestId('meal-type-pill-breakfast')
+            ).toBeDefined();
+            expect(screen.getByTestId('meal-type-pill-lunch')).toBeDefined();
+            expect(screen.getByTestId('meal-type-pill-snack')).toBeDefined();
+            expect(screen.getByTestId('meal-type-pill-dinner')).toBeDefined();
             expect(screen.getByTestId('difficulty-pill-easy')).toBeDefined();
             expect(screen.getByTestId('difficulty-pill-medium')).toBeDefined();
             expect(screen.getByTestId('difficulty-pill-hard')).toBeDefined();
@@ -162,6 +168,29 @@ describe('<AdvancedFiltersModal />', () => {
     });
 
     describe('Filter input functionality', () => {
+        it('allows multi-selecting meal type pills and applying to URL', () => {
+            useAdvancedFiltersModal.getState().onOpen();
+
+            render(<AdvancedFiltersModal />);
+
+            const breakfastPill = screen.getByTestId(
+                'meal-type-pill-breakfast'
+            );
+            const snackPill = screen.getByTestId('meal-type-pill-snack');
+
+            fireEvent.click(breakfastPill);
+            fireEvent.click(snackPill);
+
+            expect(breakfastPill.getAttribute('aria-pressed')).toBe('true');
+            expect(snackPill.getAttribute('aria-pressed')).toBe('true');
+
+            fireEvent.click(screen.getByTestId('modal-action-button'));
+
+            expect(mockReplace).toHaveBeenCalledWith(
+                '/?mealTypes=breakfast%2Csnack'
+            );
+        });
+
         it('allows selecting and toggling difficulty pills', () => {
             useAdvancedFiltersModal.getState().onOpen();
 

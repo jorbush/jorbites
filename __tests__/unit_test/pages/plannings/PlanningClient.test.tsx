@@ -378,7 +378,7 @@ describe('PlanningClient', () => {
 
         await waitFor(() => {
             expect(axios.get).toHaveBeenCalledWith(
-                '/api/search?type=recipes&maxCalories=500&minProtein=35&orderBy=highest_protein'
+                '/api/search?type=recipes&mealType=dinner&maxCalories=500&minProtein=35&orderBy=highest_protein'
             );
         });
 
@@ -402,6 +402,56 @@ describe('PlanningClient', () => {
                     ]),
                 })
             );
+        });
+    });
+
+    it('pre-filters RecipeSelectModal by slot mealType when clicking add recipe on a slot', async () => {
+        vi.mocked(axios.get).mockResolvedValue({
+            data: {
+                recipes: [
+                    {
+                        id: 'rec-breakfast',
+                        title: 'Greek Yogurt Bowl',
+                        imageSrc: '/yogurt.jpg',
+                        mealTypes: ['breakfast', 'snack'],
+                        user: { name: 'Chef Jordi' },
+                    },
+                ],
+            },
+        });
+
+        render(
+            <PlanningClient
+                planning={mockPlanning}
+                currentUser={mockUser}
+            />
+        );
+
+        const mondayHeading = screen.getByRole('heading', { name: /monday/i });
+        const mondayCard = mondayHeading.closest('.rounded-3xl')!;
+        const mealSlots = mondayCard.querySelectorAll(
+            '[data-testid="meal-slot"]'
+        );
+        const breakfastSlot = Array.from(mealSlots).find((slot) =>
+            slot.textContent?.toLowerCase().includes('breakfast')
+        )!;
+        const addButton = breakfastSlot.querySelector(
+            '[data-testid="add-recipe-button"]'
+        ) as HTMLButtonElement;
+
+        fireEvent.click(addButton);
+
+        await waitFor(() => {
+            expect(axios.get).toHaveBeenCalledWith(
+                '/api/search?type=recipes&mealType=breakfast'
+            );
+        });
+
+        expect(
+            screen.getByTestId('quick-filter-meal-type-breakfast')
+        ).toBeDefined();
+        await waitFor(() => {
+            expect(screen.getByText('Greek Yogurt Bowl')).toBeDefined();
         });
     });
 });

@@ -30,6 +30,7 @@ const EditRecipeButton: React.FC<EditRecipeButtonProps> = ({ recipe }) => {
                 title: recipe.title,
                 description: recipe.description,
                 categories: recipeCategories,
+                mealTypes: recipe.mealTypes || [],
                 method: recipe.method,
                 imageSrc: recipe.imageSrc,
                 imageSrc1: recipe.extraImages?.[0] || '',

@@ -43,6 +43,7 @@ describe('advancedFiltersReducer', () => {
         tempDifficulty: '',
         tempDietaryTags: [],
         tempExcludeAllergens: [],
+        tempMealTypes: [],
         tempMinProtein: '',
         tempMaxCarbohydrates: '',
         tempMaxFat: '',
@@ -86,6 +87,26 @@ describe('advancedFiltersReducer', () => {
             payload: 'gluten',
         });
         expect(state.tempExcludeAllergens).toEqual(['milk']);
+    });
+
+    it('toggles meal types on and off', () => {
+        let state = advancedFiltersReducer(initialState, {
+            type: 'TOGGLE_MEAL_TYPE',
+            payload: 'breakfast',
+        });
+        expect(state.tempMealTypes).toEqual(['breakfast']);
+
+        state = advancedFiltersReducer(state, {
+            type: 'TOGGLE_MEAL_TYPE',
+            payload: 'snack',
+        });
+        expect(state.tempMealTypes).toEqual(['breakfast', 'snack']);
+
+        state = advancedFiltersReducer(state, {
+            type: 'TOGGLE_MEAL_TYPE',
+            payload: 'breakfast',
+        });
+        expect(state.tempMealTypes).toEqual(['snack']);
     });
 
     it('updates difficulty and macros and resets all on CLEAR_FILTERS', () => {
@@ -145,6 +166,7 @@ describe('useAdvancedFilters helper functions', () => {
                 difficulty: 'Easy',
                 dietaryTags: 'vegan,one-pot',
                 excludeAllergens: 'gluten,milk',
+                mealTypes: 'breakfast,snack',
                 minProtein: '25',
                 maxCarbohydrates: '40',
                 maxFat: '15',
@@ -161,6 +183,7 @@ describe('useAdvancedFilters helper functions', () => {
                 difficulty: 'Easy',
                 dietaryTags: ['vegan', 'one-pot'],
                 excludeAllergens: ['gluten', 'milk'],
+                mealTypes: ['breakfast', 'snack'],
                 minProtein: '25',
                 maxCarbohydrates: '40',
                 maxFat: '15',

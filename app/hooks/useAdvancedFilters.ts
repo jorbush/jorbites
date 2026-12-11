@@ -17,6 +17,7 @@ export interface AdvancedFilterValues {
     difficulty: string;
     dietaryTags: string[];
     excludeAllergens: string[];
+    mealTypes: string[];
     minProtein: string;
     maxCarbohydrates: string;
     maxFat: string;
@@ -33,6 +34,7 @@ export const EMPTY_ADVANCED_FILTERS: AdvancedFilterValues = {
     difficulty: '',
     dietaryTags: [],
     excludeAllergens: [],
+    mealTypes: [],
     minProtein: '',
     maxCarbohydrates: '',
     maxFat: '',
@@ -52,6 +54,7 @@ export const FILTER_KEY_MAP: Array<{
     { key: 'difficulty', param: 'difficulty' },
     { key: 'dietaryTags', param: 'dietaryTags' },
     { key: 'excludeAllergens', param: 'excludeAllergens' },
+    { key: 'mealTypes', param: 'mealTypes' },
     { key: 'minProtein', param: 'minProtein' },
     { key: 'maxCarbohydrates', param: 'maxCarbohydrates' },
     { key: 'maxFat', param: 'maxFat' },
@@ -72,6 +75,7 @@ export const extractFilterValues = (
         difficulty: get('difficulty'),
         dietaryTags: parseListParam(get('dietaryTags')),
         excludeAllergens: parseListParam(get('excludeAllergens')),
+        mealTypes: parseListParam(get('mealTypes')),
         minProtein: get('minProtein'),
         maxCarbohydrates: get('maxCarbohydrates'),
         maxFat: get('maxFat'),
@@ -149,6 +153,7 @@ export const useAdvancedFilters = (
     const hasActiveFilters = hasAnyFilterSet(currentFilters);
     const dietaryTagsKey = currentFilters.dietaryTags.join(',');
     const excludeAllergensKey = currentFilters.excludeAllergens.join(',');
+    const mealTypesKey = currentFilters.mealTypes.join(',');
 
     const [state, dispatch] = useReducer(advancedFiltersReducer, {
         tempMinCalories: currentFilters.minCalories,
@@ -161,6 +166,7 @@ export const useAdvancedFilters = (
         tempDifficulty: currentFilters.difficulty,
         tempDietaryTags: currentFilters.dietaryTags,
         tempExcludeAllergens: currentFilters.excludeAllergens,
+        tempMealTypes: currentFilters.mealTypes,
         tempMinProtein: currentFilters.minProtein,
         tempMaxCarbohydrates: currentFilters.maxCarbohydrates,
         tempMaxFat: currentFilters.maxFat,
@@ -177,6 +183,7 @@ export const useAdvancedFilters = (
         tempDifficulty,
         tempDietaryTags,
         tempExcludeAllergens,
+        tempMealTypes,
         tempMinProtein,
         tempMaxCarbohydrates,
         tempMaxFat,
@@ -197,6 +204,7 @@ export const useAdvancedFilters = (
                 difficulty: currentFilters.difficulty,
                 dietaryTags: parseListParam(dietaryTagsKey),
                 excludeAllergens: parseListParam(excludeAllergensKey),
+                mealTypes: parseListParam(mealTypesKey),
                 minProtein: currentFilters.minProtein,
                 maxCarbohydrates: currentFilters.maxCarbohydrates,
                 maxFat: currentFilters.maxFat,
@@ -214,6 +222,7 @@ export const useAdvancedFilters = (
         currentFilters.difficulty,
         dietaryTagsKey,
         excludeAllergensKey,
+        mealTypesKey,
         currentFilters.minProtein,
         currentFilters.maxCarbohydrates,
         currentFilters.maxFat,
@@ -240,6 +249,7 @@ export const useAdvancedFilters = (
             difficulty: tempDifficulty,
             dietaryTags: tempDietaryTags,
             excludeAllergens: tempExcludeAllergens,
+            mealTypes: tempMealTypes,
             minProtein: tempMinProtein,
             maxCarbohydrates: tempMaxCarbohydrates,
             maxFat: tempMaxFat,
@@ -257,6 +267,7 @@ export const useAdvancedFilters = (
         tempDifficulty,
         tempDietaryTags,
         tempExcludeAllergens,
+        tempMealTypes,
         tempMinProtein,
         tempMaxCarbohydrates,
         tempMaxFat,
@@ -311,6 +322,16 @@ export const useAdvancedFilters = (
         [dispatch]
     );
 
+    const handleMealTypeToggle = useCallback(
+        (mealType: string) => {
+            dispatch({
+                type: 'TOGGLE_MEAL_TYPE',
+                payload: mealType,
+            });
+        },
+        [dispatch]
+    );
+
     const isAnyTempFilterSet = hasAnyFilterSet({
         minCalories: tempMinCalories,
         maxCalories: tempMaxCalories,
@@ -322,6 +343,7 @@ export const useAdvancedFilters = (
         difficulty: tempDifficulty,
         dietaryTags: tempDietaryTags,
         excludeAllergens: tempExcludeAllergens,
+        mealTypes: tempMealTypes,
         minProtein: tempMinProtein,
         maxCarbohydrates: tempMaxCarbohydrates,
         maxFat: tempMaxFat,
@@ -340,6 +362,7 @@ export const useAdvancedFilters = (
         tempDifficulty,
         tempDietaryTags,
         tempExcludeAllergens,
+        tempMealTypes,
         tempMinProtein,
         tempMaxCarbohydrates,
         tempMaxFat,
@@ -352,5 +375,6 @@ export const useAdvancedFilters = (
         handleDifficultyPillClick,
         handleDietaryTagToggle,
         handleAllergenToggle,
+        handleMealTypeToggle,
     };
 };

@@ -70,7 +70,8 @@ export const USER_SELECT_FIELDS = {
 } as const;
 
 export const MAX_RECIPES_PER_MEAL = 4;
-export const MEAL_TYPES = ['breakfast', 'lunch', 'snack', 'dinner'];
+export const MEAL_TYPES = ['breakfast', 'lunch', 'snack', 'dinner'] as const;
+export type MealType = (typeof MEAL_TYPES)[number];
 export const DAYS_OF_WEEK = [
     'monday',
     'tuesday',

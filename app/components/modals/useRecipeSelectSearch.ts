@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import axios from 'axios';
 import debounce from 'lodash/debounce';
+import { MEAL_TYPES } from '@/app/utils/constants';
 import { MacroBudgetFilter } from '@/app/utils/planningNutrition';
 
 export type MacroBudgetKey = keyof MacroBudgetFilter;
@@ -12,10 +13,18 @@ export interface QuickFilterParams {
     difficulty: string | null;
     selectedTags: string[];
     excludedAllergens: string[];
+    mealType?: string | null;
     macroBudget?: MacroBudgetFilter;
 }
 
 const EMPTY_MACRO_BUDGET: MacroBudgetFilter = {};
+const VALID_MEAL_TYPES = new Set<string>(MEAL_TYPES);
+
+export const normalizeMealType = (value?: string | null): string | null => {
+    if (!value) return null;
+    const normalized = value.trim().toLowerCase();
+    return VALID_MEAL_TYPES.has(normalized) ? normalized : null;
+};
 
 const isPositiveBudgetValue = (value?: number | null): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value > 0;
@@ -34,6 +43,7 @@ export const buildRecipeSelectSearchUrl = ({
     difficulty,
     selectedTags,
     excludedAllergens,
+    mealType,
     macroBudget,
 }: QuickFilterParams): string => {
     const trimmed = query.trim();
@@ -44,6 +54,10 @@ export const buildRecipeSelectSearchUrl = ({
     }
     parts.push('type=recipes');
 
+    const normalizedMealType = normalizeMealType(mealType);
+    if (normalizedMealType) {
+        parts.push(`mealType=${encodeURIComponent(normalizedMealType)}`);
+    }
     if (difficulty) {
         parts.push(`difficulty=${encodeURIComponent(difficulty)}`);
     }
@@ -83,15 +97,21 @@ const hasAnyFilter = (params: QuickFilterParams): boolean =>
     Boolean(params.difficulty) ||
     params.selectedTags.length > 0 ||
     params.excludedAllergens.length > 0 ||
+    Boolean(normalizeMealType(params.mealType)) ||
     hasAnyMacroBudget(params.macroBudget);
 
 export function useRecipeSelectSearch(
-    initialMacroBudget: MacroBudgetFilter = EMPTY_MACRO_BUDGET
+    initialMacroBudget: MacroBudgetFilter = EMPTY_MACRO_BUDGET,
+    initialMealType: string | null = null
 ) {
+    const normalizedInitialMealType = normalizeMealType(initialMealType);
     const [query, setQuery] = useState('');
     const [difficulty, setDifficulty] = useState<string | null>(null);
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
     const [excludedAllergens, setExcludedAllergens] = useState<string[]>([]);
+    const [mealType, setMealType] = useState<string | null>(
+        normalizedInitialMealType
+    );
     const [macroBudget, setMacroBudget] = useState<MacroBudgetFilter>(() => ({
         ...initialMacroBudget,
     }));
@@ -99,11 +119,13 @@ export function useRecipeSelectSearch(
     const [isLoading, setIsLoading] = useState(false);
     const requestIdRef = useRef(0);
     const initialBudgetRef = useRef(initialMacroBudget);
+    const initialMealTypeRef = useRef(normalizedInitialMealType);
 
     const hasActiveFilters =
         Boolean(difficulty) ||
         selectedTags.length > 0 ||
         excludedAllergens.length > 0 ||
+        Boolean(mealType) ||
         hasAnyMacroBudget(macroBudget);
 
     const executeSearch = useCallback(async (params: QuickFilterParams) => {
@@ -132,12 +154,16 @@ export function useRecipeSelectSearch(
     }, []);
 
     useEffect(() => {
-        if (hasAnyMacroBudget(initialBudgetRef.current)) {
+        if (
+            hasAnyMacroBudget(initialBudgetRef.current) ||
+            Boolean(initialMealTypeRef.current)
+        ) {
             void executeSearch({
                 query: '',
                 difficulty: null,
                 selectedTags: [],
                 excludedAllergens: [],
+                mealType: initialMealTypeRef.current,
                 macroBudget: initialBudgetRef.current,
             });
         }
@@ -165,6 +191,7 @@ export function useRecipeSelectSearch(
                 difficulty,
                 selectedTags,
                 excludedAllergens,
+                mealType,
                 macroBudget,
             });
         },
@@ -173,6 +200,7 @@ export function useRecipeSelectSearch(
             difficulty,
             selectedTags,
             excludedAllergens,
+            mealType,
             macroBudget,
         ]
     );
@@ -194,6 +222,7 @@ export function useRecipeSelectSearch(
                 difficulty: nextDifficulty,
                 selectedTags,
                 excludedAllergens,
+                mealType,
                 macroBudget,
             });
         },
@@ -202,6 +231,7 @@ export function useRecipeSelectSearch(
             query,
             selectedTags,
             excludedAllergens,
+            mealType,
             macroBudget,
             runImmediate,
         ]
@@ -218,6 +248,7 @@ export function useRecipeSelectSearch(
                 difficulty,
                 selectedTags: nextTags,
                 excludedAllergens,
+                mealType,
                 macroBudget,
             });
         },
@@ -226,6 +257,7 @@ export function useRecipeSelectSearch(
             difficulty,
             selectedTags,
             excludedAllergens,
+            mealType,
             macroBudget,
             runImmediate,
         ]
@@ -242,6 +274,31 @@ export function useRecipeSelectSearch(
                 difficulty,
                 selectedTags,
                 excludedAllergens: nextAllergens,
+                mealType,
+                macroBudget,
+            });
+        },
+        [
+            query,
+            difficulty,
+            selectedTags,
+            excludedAllergens,
+            mealType,
+            macroBudget,
+            runImmediate,
+        ]
+    );
+
+    const handleSetMealType = useCallback(
+        (nextMealType: string | null) => {
+            const normalized = normalizeMealType(nextMealType);
+            setMealType(normalized);
+            runImmediate({
+                query,
+                difficulty,
+                selectedTags,
+                excludedAllergens,
+                mealType: normalized,
                 macroBudget,
             });
         },
@@ -255,6 +312,10 @@ export function useRecipeSelectSearch(
         ]
     );
 
+    const handleClearMealType = useCallback(() => {
+        handleSetMealType(null);
+    }, [handleSetMealType]);
+
     const handleSetMacroBudgetField = useCallback(
         (key: MacroBudgetKey, value: number | null) => {
             const nextBudget: MacroBudgetFilter = {
@@ -267,6 +328,7 @@ export function useRecipeSelectSearch(
                 difficulty,
                 selectedTags,
                 excludedAllergens,
+                mealType,
                 macroBudget: nextBudget,
             });
         },
@@ -275,6 +337,7 @@ export function useRecipeSelectSearch(
             difficulty,
             selectedTags,
             excludedAllergens,
+            mealType,
             macroBudget,
             runImmediate,
         ]
@@ -284,12 +347,14 @@ export function useRecipeSelectSearch(
         setDifficulty(null);
         setSelectedTags([]);
         setExcludedAllergens([]);
+        setMealType(null);
         setMacroBudget(EMPTY_MACRO_BUDGET);
         runImmediate({
             query,
             difficulty: null,
             selectedTags: [],
             excludedAllergens: [],
+            mealType: null,
             macroBudget: EMPTY_MACRO_BUDGET,
         });
     }, [query, runImmediate]);
@@ -301,6 +366,7 @@ export function useRecipeSelectSearch(
         setDifficulty(null);
         setSelectedTags([]);
         setExcludedAllergens([]);
+        setMealType(null);
         setMacroBudget(EMPTY_MACRO_BUDGET);
         setResults([]);
         setIsLoading(false);
@@ -311,6 +377,7 @@ export function useRecipeSelectSearch(
         difficulty,
         selectedTags,
         excludedAllergens,
+        mealType,
         macroBudget,
         results,
         isLoading,
@@ -319,6 +386,8 @@ export function useRecipeSelectSearch(
         handleToggleDifficulty,
         handleToggleTag,
         handleToggleAllergen,
+        handleSetMealType,
+        handleClearMealType,
         handleSetMacroBudgetField,
         handleClearFilters,
         resetSearch,

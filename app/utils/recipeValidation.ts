@@ -10,6 +10,7 @@ import {
     RECIPE_DIFFICULTIES,
     DIETARY_TAGS,
     RECIPE_ALLERGENS,
+    MEAL_TYPES,
 } from '@/app/utils/constants';
 import { YOUTUBE_URL_REGEX } from '@/app/utils/validation';
 import {
@@ -42,6 +43,7 @@ interface RecipeDataBody {
     sodium?: number | string;
     dietaryTags?: string[];
     allergens?: string[];
+    mealTypes?: string[];
 }
 
 /**
@@ -74,6 +76,7 @@ function validateCommonFields(body: RecipeDataBody) {
         sodium,
         dietaryTags,
         allergens,
+        mealTypes,
     } = body;
 
     let parsedPrep = 0;
@@ -240,6 +243,23 @@ function validateCommonFields(body: RecipeDataBody) {
             ) {
                 return validationError(
                     `Invalid allergen "${String(allergen)}". Must be one of: ${RECIPE_ALLERGENS.join(', ')}`
+                );
+            }
+        }
+    }
+
+    // Validate mealTypes if provided
+    if (mealTypes !== undefined) {
+        if (!Array.isArray(mealTypes)) {
+            return badRequest('mealTypes must be an array');
+        }
+        for (const mealType of mealTypes) {
+            if (
+                typeof mealType !== 'string' ||
+                !(MEAL_TYPES as readonly string[]).includes(mealType)
+            ) {
+                return validationError(
+                    `Invalid mealType "${String(mealType)}". Must be one of: ${MEAL_TYPES.join(', ')}`
                 );
             }
         }

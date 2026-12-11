@@ -415,6 +415,7 @@ export async function PATCH(
             sodium,
             dietaryTags,
             allergens,
+            mealTypes,
         } = body;
 
         // Handle questId - ensure empty strings become null
@@ -541,6 +542,11 @@ export async function PATCH(
         if (allergens !== undefined) {
             updateData.allergens = Array.isArray(allergens)
                 ? Array.from(new Set(allergens))
+                : [];
+        }
+        if (mealTypes !== undefined) {
+            updateData.mealTypes = Array.isArray(mealTypes)
+                ? Array.from(new Set(mealTypes))
                 : [];
         }
 

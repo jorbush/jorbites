@@ -218,6 +218,7 @@ export function useRecipeStepNavigation({
 
             reset({
                 categories: [],
+                mealTypes: [],
                 method: '',
                 imageSrc: '',
                 imageSrc1: '',

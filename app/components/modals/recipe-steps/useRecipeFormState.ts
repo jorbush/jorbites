@@ -78,6 +78,7 @@ export function useRecipeFormState({
     });
 
     const categories = watch('categories');
+    const mealTypes = watch('mealTypes');
     const minutes = watch('minutes');
     const prepTime = watch('prepTime');
     const cookTime = watch('cookTime');
@@ -309,6 +310,7 @@ export function useRecipeFormState({
         errors,
         reset,
         categories,
+        mealTypes,
         minutes,
         prepTime,
         cookTime,

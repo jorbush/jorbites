@@ -1790,5 +1790,11 @@
     "need_for_meal": "Faltan {{budget}} para {{meal}}",
     "remaining_budget_summary": "Restante: {{budget}}",
     "optional_macro_caps": "Ajustar con límites restantes",
-    "target_must_be_positive": "Introduce un número entero mayor que 0"
+    "target_must_be_positive": "Introduce un número entero mayor que 0",
+    "meal_types": "Tipo de comida",
+    "meal_types_optional": "Tipo de comida (opcional)",
+    "meal_types_hint": "Déjalo vacío para salsas o para que Tagatoni lo clasifique automáticamente",
+    "include_all_meal_types": "Incluir todos los tipos de comida",
+    "no_meal_type_recipes_hint": "Aún no hay recetas que coincidan con este tipo de comida y filtros.",
+    "remove_meal_type_filter": "Quitar filtro de {{mealType}}"
 }
