@@ -407,20 +407,32 @@ export async function POST(request: Request) {
         }
 
         after(async () => {
-            await emitServerAnalyticsEvent({
-                category: 'content',
-                name: finalForkedFromRecipeId
-                    ? 'recipe_forked'
-                    : 'recipe_published',
-                path: '/recipes',
-                locale: currentUser.language || undefined,
-                props: {
-                    has_draft: Boolean(body.draftId),
-                    has_co_cooks:
-                        Array.isArray(recipe.coCooksIds) &&
-                        recipe.coCooksIds.length > 0,
-                },
-            });
+            await Promise.all([
+                emitServerAnalyticsEvent({
+                    category: 'content',
+                    name: finalForkedFromRecipeId
+                        ? 'recipe_forked'
+                        : 'recipe_published',
+                    path: '/recipes',
+                    locale: currentUser.language || undefined,
+                    props: {
+                        has_draft: Boolean(body.draftId),
+                        has_co_cooks:
+                            Array.isArray(recipe.coCooksIds) &&
+                            recipe.coCooksIds.length > 0,
+                    },
+                }),
+                emitServerAnalyticsEvent({
+                    category: 'funnel',
+                    name: 'recipe_create_step',
+                    path: '/recipes',
+                    locale: currentUser.language || undefined,
+                    props: {
+                        step: 'published',
+                        is_fork: Boolean(finalForkedFromRecipeId),
+                    },
+                }),
+            ]);
         });
 
         return NextResponse.json(recipe);

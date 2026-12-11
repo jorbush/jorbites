@@ -8,6 +8,7 @@ import {
     unsubscribeUser,
 } from '@/app/actions/push-notifications';
 import { toast } from 'react-hot-toast';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 function urlBase64ToUint8Array(base64String: string) {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -86,6 +87,9 @@ const PushNotificationManager: React.FC = () => {
         setLoading(true);
         try {
             if (Notification.permission === 'denied') {
+                trackAnalyticsEvent('feature', 'push_permission', {
+                    status: 'denied',
+                });
                 toast.error(
                     t('push_notifications_permission_denied') ||
                         'Permission to receive notifications has been denied'
@@ -106,9 +110,23 @@ const PushNotificationManager: React.FC = () => {
                 typeof subscribeUser
             >[0];
             await subscribeUser(serializedSub);
+            trackAnalyticsEvent('feature', 'push_permission', {
+                status: 'granted',
+            });
             toast.success(t('push_notifications_subscribed_success'));
         } catch (error) {
             console.error('Failed to subscribe:', error);
+            const permission =
+                typeof Notification !== 'undefined'
+                    ? Notification.permission
+                    : 'default';
+            const status =
+                permission === 'denied'
+                    ? 'denied'
+                    : permission === 'default'
+                      ? 'dismissed'
+                      : 'error';
+            trackAnalyticsEvent('feature', 'push_permission', { status });
             toast.error(t('push_notifications_subscribe_error'));
         } finally {
             setLoading(false);
@@ -126,6 +144,9 @@ const PushNotificationManager: React.FC = () => {
                 await unsubscribeUser(serializedSub); // Call server action first
                 await subscription.unsubscribe(); // Then unsubscribe locally
                 setSubscription(undefined);
+                trackAnalyticsEvent('feature', 'push_permission', {
+                    status: 'unsubscribed',
+                });
                 toast.success(t('push_notifications_unsubscribed_success'));
             }
         } catch (error) {

@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { emitServerAnalyticsEvent } from '@/app/lib/analytics/server';
 import prisma from '@/app/lib/prismadb';
 import getCurrentUser from '@/app/actions/getCurrentUser';
 import sendNotification from '@/app/actions/sendNotification';
@@ -90,6 +91,16 @@ export async function POST(request: Request) {
             questId: quest.id,
             userId: currentUser.id,
         });
+
+        after(async () => {
+            await emitServerAnalyticsEvent({
+                category: 'content',
+                name: 'quest_created',
+                path: '/quests',
+                locale: currentUser.language || undefined,
+            });
+        });
+
         return NextResponse.json(quest);
     } catch (error: any) {
         logger.error('POST /api/quests - error', { error: error.message });

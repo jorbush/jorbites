@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { emitServerAnalyticsEvent } from '@/app/lib/analytics/server';
 import prisma from '@/app/lib/prismadb';
 import getCurrentUser from '@/app/actions/getCurrentUser';
 import {
@@ -147,6 +148,19 @@ export async function POST(
                 workshopId,
                 userId: currentUser.id,
             });
+
+            after(async () => {
+                await emitServerAnalyticsEvent({
+                    category: 'content',
+                    name: 'workshop_joined',
+                    path: '/workshops/[id]',
+                    locale: currentUser.language || undefined,
+                    props: {
+                        is_private: Boolean(workshop.isPrivate),
+                    },
+                });
+            });
+
             return NextResponse.json({
                 message: 'Successfully joined workshop',
             });

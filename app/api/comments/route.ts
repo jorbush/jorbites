@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { emitServerAnalyticsEvent } from '@/app/lib/analytics/server';
 
 import prisma from '@/app/lib/prismadb';
 import getCurrentUser from '@/app/actions/getCurrentUser';
@@ -191,6 +192,19 @@ export async function POST(request: Request) {
                 recipeId,
             });
         }
+
+        after(async () => {
+            await emitServerAnalyticsEvent({
+                category: 'content',
+                name: 'comment_created',
+                path: '/recipes/[id]',
+                locale: currentUser.language || undefined,
+                props: {
+                    has_rating: rating !== undefined && rating !== null,
+                    has_image: Boolean(validImageSrc),
+                },
+            });
+        });
 
         return NextResponse.json(recipeAndComment);
     } catch (error: any) {

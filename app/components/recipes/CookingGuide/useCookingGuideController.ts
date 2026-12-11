@@ -11,6 +11,7 @@ import {
     resolveSpeechLang,
 } from '@/app/utils/stepGuideUtils';
 import { useCookingTimer } from './useCookingTimer';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 const MUSIC_PREF_STORAGE_KEY = 'jorbites_cooking_guide_music';
 
@@ -277,11 +278,20 @@ export function useCookingGuideController({
 
     const handleToggleMusic = useCallback(() => {
         unlockCookingAudio();
+        const nextPlaying = !isMusicPlaying;
+        trackAnalyticsEvent('feature', 'cooking_audio_toggle', {
+            action: nextPlaying ? 'play' : 'pause',
+            vibe: musicVibe,
+        });
         setMusicPref((prev) => ({ ...prev, isPlaying: !prev.isPlaying }));
-    }, []);
+    }, [isMusicPlaying, musicVibe]);
 
     const handleSelectVibe = useCallback((vibe: MusicVibe) => {
         unlockCookingAudio();
+        trackAnalyticsEvent('feature', 'cooking_audio_toggle', {
+            action: 'vibe_change',
+            vibe,
+        });
         setMusicPref({ isPlaying: true, vibe });
     }, []);
 

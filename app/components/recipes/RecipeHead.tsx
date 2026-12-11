@@ -9,6 +9,7 @@ import CustomProxyImage from '@/app/components/optimization/CustomProxyImage';
 import useShare from '@/app/hooks/useShare';
 import useIsMounted from '@/app/hooks/useIsMounted';
 import ViewTransition from '@/app/components/utils/ViewTransition';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 interface RecipeHeadProps {
     id?: string;
@@ -35,6 +36,15 @@ const RecipeHead: React.FC<RecipeHeadProps> = ({
     const touchEndX = useRef(0);
     const { t } = useTranslation();
     const mounted = useIsMounted();
+
+    const handleShare = async () => {
+        const result = await share();
+        if (result === 'native' || result === 'clipboard') {
+            trackAnalyticsEvent('feature', 'recipe_share', {
+                method: result,
+            });
+        }
+    };
 
     const subtitleText = useMemo(() => {
         const prepLabel = mounted ? (t('prep_short') ?? 'Prep') : 'Prep';
@@ -134,7 +144,7 @@ const RecipeHead: React.FC<RecipeHeadProps> = ({
                 <button
                     type="button"
                     className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-neutral-200/80 bg-white text-neutral-700 shadow-2xs transition-colors duration-200 hover:border-neutral-300 focus:outline-hidden md:w-auto md:gap-2 md:px-3 dark:border-neutral-700/60 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:border-neutral-600"
-                    onClick={() => share()}
+                    onClick={handleShare}
                     aria-label="Share"
                     data-cy="share-button"
                 >

@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { emitServerAnalyticsEvent } from '@/app/lib/analytics/server';
 import prisma from '@/app/lib/prismadb';
 import getCurrentUser from '@/app/actions/getCurrentUser';
 import { logger } from '@/app/lib/axiom/server';
@@ -170,6 +171,18 @@ export async function POST(request: Request) {
             },
             meals: [],
         };
+
+        after(async () => {
+            await emitServerAnalyticsEvent({
+                category: 'content',
+                name: 'planning_created',
+                path: '/plannings',
+                locale: currentUser.language || undefined,
+                props: {
+                    is_private: Boolean(planning.isPrivate),
+                },
+            });
+        });
 
         return NextResponse.json(safePlanning);
     } catch (error: any) {

@@ -13,6 +13,7 @@ import Container from '@/app/components/utils/Container';
 import { SafeCertificate } from '@/app/types';
 import { formatDate } from '@/app/utils/date-utils';
 import useIsMounted from '@/app/hooks/useIsMounted';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 const CertificateDownloadSection = dynamic(
     () =>
@@ -74,12 +75,17 @@ function useCertificateView(certificate: SafeCertificate) {
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
             navigator.clipboard.writeText(certUrl);
             setCopied(true);
+            trackAnalyticsEvent('funnel', 'course_step', {
+                step: 'cert_shared',
+                channel: 'copy_link',
+                course_id: certificate.courseId,
+            });
             toast.success(
                 t('link_copied') || 'Certificate link copied to clipboard!'
             );
             setTimeout(() => setCopied(false), 2500);
         }
-    }, [certUrl, t]);
+    }, [certUrl, certificate.courseId, t]);
 
     const handleShare = useCallback(async () => {
         if (typeof navigator !== 'undefined' && navigator.share) {
@@ -87,6 +93,11 @@ function useCertificateView(certificate: SafeCertificate) {
                 await navigator.share({
                     title: `${certificate.userName} - ${certificate.courseTitle} Certificate | Jorbites`,
                     url: certUrl,
+                });
+                trackAnalyticsEvent('funnel', 'course_step', {
+                    step: 'cert_shared',
+                    channel: 'native_share',
+                    course_id: certificate.courseId,
                 });
             } catch (error) {
                 if ((error as DOMException)?.name === 'AbortError') return;
@@ -98,6 +109,7 @@ function useCertificateView(certificate: SafeCertificate) {
     }, [
         certificate.userName,
         certificate.courseTitle,
+        certificate.courseId,
         certUrl,
         handleCopyLink,
     ]);

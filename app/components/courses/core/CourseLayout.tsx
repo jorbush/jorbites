@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import { FiChevronLeft } from 'react-icons/fi';
 import { IconType } from 'react-icons';
 import Container from '@/app/components/utils/Container';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 import CourseStepper from './CourseStepper';
 
 interface CourseStep {
@@ -36,6 +37,25 @@ const CourseLayout: React.FC<CourseLayoutProps> = ({
 }) => {
     const { t } = useTranslation();
     const { push } = useRouter();
+    const hasTrackedStartRef = useRef(false);
+    const isCourseCompleted = steps.some(
+        (step) => step.id === 'test' && step.isCompleted
+    );
+
+    useEffect(() => {
+        if (hasTrackedStartRef.current || isCourseCompleted) {
+            return;
+        }
+        hasTrackedStartRef.current = true;
+        const courseMatch =
+            typeof window !== 'undefined'
+                ? window.location.pathname.match(/^\/courses\/([^/]+)/)
+                : null;
+        trackAnalyticsEvent('funnel', 'course_step', {
+            step: 'started',
+            ...(courseMatch?.[1] ? { course_id: courseMatch[1] } : {}),
+        });
+    }, [isCourseCompleted]);
 
     return (
         <Container>

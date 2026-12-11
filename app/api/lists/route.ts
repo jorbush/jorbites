@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/dist/server/web/spec-extension/response';
+import { NextResponse, after } from 'next/server';
+import { emitServerAnalyticsEvent } from '@/app/lib/analytics/server';
 import prisma from '@/app/lib/prismadb';
 import getCurrentUser from '@/app/actions/getCurrentUser';
 import { logger } from '@/app/lib/axiom/server';
@@ -94,6 +95,7 @@ export async function POST(request: Request) {
         }
 
         let list;
+        let created = true;
         try {
             list = await prisma.list.create({
                 data: {
@@ -130,6 +132,7 @@ export async function POST(request: Request) {
                 });
                 if (existing) {
                     list = existing;
+                    created = false;
                 } else {
                     throw error;
                 }
@@ -142,6 +145,23 @@ export async function POST(request: Request) {
 
         if (recipeId) {
             void invalidateRecipeInclusionsCache(recipeId, currentUser.id);
+        }
+
+        if (created) {
+            const isListPrivate = Boolean(list.isPrivate);
+            const isListDefault = Boolean(list.isDefault);
+            after(async () => {
+                await emitServerAnalyticsEvent({
+                    category: 'content',
+                    name: 'list_created',
+                    path: '/lists',
+                    locale: currentUser.language || undefined,
+                    props: {
+                        is_private: isListPrivate,
+                        is_default: isListDefault,
+                    },
+                });
+            });
         }
 
         const safeList = {

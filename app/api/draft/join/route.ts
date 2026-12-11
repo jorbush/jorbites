@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import getCurrentUser from '@/app/actions/getCurrentUser';
+import { emitServerAnalyticsEvent } from '@/app/lib/analytics/server';
 import { logger } from '@/app/lib/axiom/server';
 import { DraftService } from '@/app/services/draftService';
 
@@ -45,6 +46,18 @@ export async function GET(request: Request) {
         logger.info('GET /api/draft/join - success', {
             draftId,
             userId: currentUser.id,
+        });
+
+        after(async () => {
+            await emitServerAnalyticsEvent({
+                category: 'funnel',
+                name: 'collab_draft_step',
+                path: '/api/draft/join',
+                locale: currentUser.language || undefined,
+                props: {
+                    step: 'joined',
+                },
+            });
         });
 
         return NextResponse.redirect(

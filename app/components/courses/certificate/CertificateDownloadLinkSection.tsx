@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { FiDownload, FiLinkedin, FiExternalLink } from 'react-icons/fi';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 interface CertificateLabels {
     completion: string;
@@ -177,6 +178,12 @@ const CertificateDownloadLinkSection: React.FC<
                     href={linkedInUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                        trackAnalyticsEvent('funnel', 'course_step', {
+                            step: 'cert_shared',
+                            channel: 'linkedin',
+                        })
+                    }
                     className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-neutral-200/80 bg-white/80 px-6 py-3 text-sm font-semibold text-neutral-700 shadow-2xs backdrop-blur-xs transition hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-700/60 dark:bg-neutral-800/80 dark:text-neutral-300 dark:hover:border-neutral-600 dark:hover:bg-neutral-700"
                 >
                     <FiLinkedin className="size-4 text-[#0A66C2]" />

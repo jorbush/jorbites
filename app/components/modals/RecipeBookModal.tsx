@@ -14,6 +14,7 @@ import {
 } from '@/app/hooks/recipeBookReducer';
 import RecipeBookConfigStep from './recipe-book-steps/RecipeBookConfigStep';
 import RecipeBookSelectStep from './recipe-book-steps/RecipeBookSelectStep';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 const RECIPE_BOOK_STEPS = {
     CONFIG: 0,
@@ -180,6 +181,11 @@ const RecipeBookModal = () => {
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
+
+            trackAnalyticsEvent('feature', 'recipe_book_export', {
+                recipe_count: selectedRecipes.length,
+                image_display: imageDisplay,
+            });
 
             toast.success(
                 t('recipe_book_generated_success') ||

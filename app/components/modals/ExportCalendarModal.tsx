@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import Modal from '@/app/components/modals/Modal';
 import { generateIcsContent } from '@/app/utils/calendar-utils';
 import { SafePlanningMeal } from '@/app/types';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 interface ExportCalendarModalProps {
     isOpen: boolean;
@@ -48,6 +49,10 @@ const ExportCalendarModal: React.FC<ExportCalendarModalProps> = ({
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
+
+        trackAnalyticsEvent('feature', 'calendar_export', {
+            meal_count: meals.length,
+        });
 
         onClose();
         toast.success(

@@ -11,6 +11,7 @@ import {
     collectDraftFormData,
 } from '@/app/utils/draftFormUtils';
 import type { DraftData, RecipeModalDraftController } from '@/app/types';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 export type { RecipeModalDraftController };
 
@@ -32,6 +33,7 @@ export function useDraftPersistence({
     const saveQueueRef = useRef<Promise<boolean> | null>(null);
     const lastSavedDraftIdRef = useRef<string | null>(null);
     const inSessionCreatedDraftIdsRef = useRef<Set<string>>(new Set());
+    const draftSavedTrackedRef = useRef(false);
     const forkBaselineRef = useRef(forkBaseline);
 
     useEffect(() => {
@@ -49,6 +51,7 @@ export function useDraftPersistence({
         if (recipeModal.isOpen === false) {
             inSessionCreatedDraftIdsRef.current.clear();
             lastSavedDraftIdRef.current = null;
+            draftSavedTrackedRef.current = false;
         }
     }, [recipeModal.isOpen]);
 
@@ -127,6 +130,16 @@ export function useDraftPersistence({
                         mutateDraft?.();
                     }
                     mutate('/api/draft/active');
+                    if (!draftSavedTrackedRef.current) {
+                        draftSavedTrackedRef.current = true;
+                        trackAnalyticsEvent('funnel', 'recipe_create_step', {
+                            step: 'draft_saved',
+                            trigger:
+                                typeof stepOverride === 'number'
+                                    ? 'auto'
+                                    : 'manual',
+                        });
+                    }
                     if (
                         isMountedRef.current &&
                         typeof stepOverride !== 'number'
@@ -255,6 +268,10 @@ export function useDraftPersistence({
                 });
                 await navigator.clipboard.write([clipboardItem]);
                 await textPromise;
+                trackAnalyticsEvent('funnel', 'collab_draft_step', {
+                    step: 'link_copied',
+                    source: 'recipe_modal',
+                });
                 toast.success(
                     t('co_cook_link_copied') ||
                         'Co-cook invite link copied to clipboard! 🔗'
@@ -271,6 +288,10 @@ export function useDraftPersistence({
         try {
             const shareUrl = await getShareUrl();
             await navigator.clipboard.writeText(shareUrl);
+            trackAnalyticsEvent('funnel', 'collab_draft_step', {
+                step: 'link_copied',
+                source: 'recipe_modal',
+            });
             toast.success(
                 t('co_cook_link_copied') ||
                     'Co-cook invite link copied to clipboard! 🔗'
