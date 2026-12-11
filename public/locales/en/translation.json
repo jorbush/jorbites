@@ -1789,5 +1789,11 @@
     "need_for_meal": "Need {{budget}} for {{meal}}",
     "remaining_budget_summary": "Remaining: {{budget}}",
     "optional_macro_caps": "Tighten with remaining caps",
-    "target_must_be_positive": "Enter a whole number greater than 0"
+    "target_must_be_positive": "Enter a whole number greater than 0",
+    "meal_types": "Meal type",
+    "meal_types_optional": "Meal type (optional)",
+    "meal_types_hint": "Leave empty for sauces or to let Tagatoni classify it automatically",
+    "include_all_meal_types": "Include all meal types",
+    "no_meal_type_recipes_hint": "No recipes match this meal slot and filters yet.",
+    "remove_meal_type_filter": "Remove {{mealType}} filter"
 }

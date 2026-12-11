@@ -1789,5 +1789,11 @@
     "need_for_meal": "Falten {{budget}} per a {{meal}}",
     "remaining_budget_summary": "Restant: {{budget}}",
     "optional_macro_caps": "Ajustar amb límits restants",
-    "target_must_be_positive": "Introdueix un nombre enter superior a 0"
+    "target_must_be_positive": "Introdueix un nombre enter superior a 0",
+    "meal_types": "Tipus d'àpat",
+    "meal_types_optional": "Tipus d'àpat (opcional)",
+    "meal_types_hint": "Deixa-ho buit per a salses o perquè Tagatoni ho classifiqui automàticament",
+    "include_all_meal_types": "Incloure tots els tipus d'àpat",
+    "no_meal_type_recipes_hint": "Encara no hi ha receptes que coincideixin amb aquest tipus d'àpat i filtres.",
+    "remove_meal_type_filter": "Treure filtre de {{mealType}}"
 }

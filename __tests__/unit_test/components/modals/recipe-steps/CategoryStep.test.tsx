@@ -214,4 +214,35 @@ describe('<CategoryStep />', () => {
             `${propsWithSelection.selectedCategories.length}/${RECIPE_MAX_CATEGORIES}`
         );
     });
+
+    it('renders and toggles optional meal types when onMealTypesChange is provided', () => {
+        const onMealTypesChange = vi.fn();
+
+        const { rerender } = render(
+            <CategoryStep
+                {...mockProps}
+                selectedMealTypes={['breakfast']}
+                onMealTypesChange={onMealTypesChange}
+            />
+        );
+
+        const breakfastBtn = screen.getByTestId('meal-type-option-breakfast');
+        const snackBtn = screen.getByTestId('meal-type-option-snack');
+        expect(breakfastBtn.getAttribute('aria-pressed')).toBe('true');
+        expect(snackBtn.getAttribute('aria-pressed')).toBe('false');
+
+        fireEvent.click(snackBtn);
+        expect(onMealTypesChange).toHaveBeenCalledWith(['breakfast', 'snack']);
+
+        rerender(
+            <CategoryStep
+                {...mockProps}
+                selectedMealTypes={['breakfast', 'snack']}
+                onMealTypesChange={onMealTypesChange}
+            />
+        );
+
+        fireEvent.click(breakfastBtn);
+        expect(onMealTypesChange).toHaveBeenCalledWith(['snack']);
+    });
 });

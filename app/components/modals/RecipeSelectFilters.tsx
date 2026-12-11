@@ -22,10 +22,12 @@ const EXCLUDED_ALLERGEN_CHIP_CLASS =
     'border-rose-300 bg-rose-50 font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200';
 
 interface RecipeSelectFiltersProps {
+    mealType?: string | null;
     difficulty: string | null;
     selectedTags: string[];
     excludedAllergens: string[];
     hasActiveFilters: boolean;
+    onClearMealType?: () => void;
     onToggleDifficulty: (level: string) => void;
     onToggleTag: (tag: string) => void;
     onToggleAllergen: (allergen: string) => void;
@@ -37,10 +39,12 @@ const translateOrFallback = (t: any, key: string, fallback: string): string =>
     String(t(key, { defaultValue: fallback }) || fallback);
 
 export const RecipeSelectFilters: React.FC<RecipeSelectFiltersProps> = ({
+    mealType,
     difficulty,
     selectedTags,
     excludedAllergens,
     hasActiveFilters,
+    onClearMealType,
     onToggleDifficulty,
     onToggleTag,
     onToggleAllergen,
@@ -48,6 +52,9 @@ export const RecipeSelectFilters: React.FC<RecipeSelectFiltersProps> = ({
     t,
 }) => {
     const isEasySelected = difficulty === 'Easy';
+    const mealTypeLabel = mealType
+        ? translateOrFallback(t, mealType, mealType)
+        : '';
 
     return (
         <div className="flex flex-col gap-2.5">
@@ -78,6 +85,28 @@ export const RecipeSelectFilters: React.FC<RecipeSelectFiltersProps> = ({
             </div>
 
             <div className="flex flex-wrap gap-1.5">
+                {mealType && onClearMealType && (
+                    <button
+                        type="button"
+                        aria-pressed={true}
+                        aria-label={String(
+                            t('remove_meal_type_filter', {
+                                mealType: mealTypeLabel,
+                                defaultValue: `Remove ${mealTypeLabel} filter`,
+                            }) || `Remove ${mealTypeLabel} filter`
+                        )}
+                        onClick={onClearMealType}
+                        data-testid={`quick-filter-meal-type-${mealType}`}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs capitalize transition ${ACTIVE_CHIP_CLASS}`}
+                    >
+                        <span>{mealTypeLabel}</span>
+                        <FiX
+                            size={12}
+                            aria-hidden="true"
+                        />
+                    </button>
+                )}
+
                 <button
                     type="button"
                     aria-pressed={isEasySelected}

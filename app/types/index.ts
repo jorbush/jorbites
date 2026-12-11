@@ -84,6 +84,7 @@ export type SafeRecipe = Omit<
     | 'sodium'
     | 'dietaryTags'
     | 'allergens'
+    | 'mealTypes'
     | 'forkedFromRecipeId'
 > & {
     createdAt: string;
@@ -110,6 +111,7 @@ export type SafeRecipe = Omit<
     sodium?: number | null;
     dietaryTags?: string[];
     allergens?: string[];
+    mealTypes?: string[];
     forkedFromRecipeId?: string | null;
     forkedFromRecipe?: {
         id: string;

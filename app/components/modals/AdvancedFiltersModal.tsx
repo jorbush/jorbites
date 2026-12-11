@@ -15,6 +15,7 @@ import {
     DifficultyFilterSection,
     ExcludeAllergensFilterSection,
     MacrosFilterSection,
+    MealTypesFilterSection,
     YieldFilterSection,
 } from '@/app/components/navbar/AdvancedFilterSections';
 
@@ -34,6 +35,7 @@ const AdvancedFiltersModalContent: React.FC = () => {
         tempDifficulty,
         tempDietaryTags,
         tempExcludeAllergens,
+        tempMealTypes,
         tempMinProtein,
         tempMaxCarbohydrates,
         tempMaxFat,
@@ -46,6 +48,7 @@ const AdvancedFiltersModalContent: React.FC = () => {
         handleDifficultyPillClick,
         handleDietaryTagToggle,
         handleAllergenToggle,
+        handleMealTypeToggle,
     } = useAdvancedFilters(searchParams);
 
     const clearLabel = String(t('clear_all_filters') || 'Clear all filters');
@@ -56,6 +59,12 @@ const AdvancedFiltersModalContent: React.FC = () => {
             data-testid="advanced-filters-modal"
             data-cy="advanced-filters-modal"
         >
+            <MealTypesFilterSection
+                selectedMealTypes={tempMealTypes}
+                onToggleMealType={handleMealTypeToggle}
+                t={t}
+            />
+
             <DifficultyFilterSection
                 difficulty={tempDifficulty}
                 onPillClick={handleDifficultyPillClick}

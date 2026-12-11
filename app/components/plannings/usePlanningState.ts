@@ -275,6 +275,7 @@ export function usePlanningState({
                 difficulty: recipe.difficulty ?? null,
                 dietaryTags: recipe.dietaryTags || [],
                 allergens: recipe.allergens || [],
+                mealTypes: recipe.mealTypes || [],
             },
         };
 

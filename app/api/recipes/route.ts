@@ -92,6 +92,7 @@ export async function POST(request: Request) {
             sodium,
             dietaryTags,
             allergens,
+            mealTypes,
             forkedFromRecipeId,
         } = body;
 
@@ -279,6 +280,9 @@ export async function POST(request: Request) {
                     : {}),
                 ...(Array.isArray(allergens)
                     ? { allergens: Array.from(new Set(allergens)) }
+                    : {}),
+                ...(Array.isArray(mealTypes)
+                    ? { mealTypes: Array.from(new Set(mealTypes)) }
                     : {}),
                 forkedFromRecipeId: finalForkedFromRecipeId,
             },

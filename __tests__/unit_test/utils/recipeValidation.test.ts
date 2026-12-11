@@ -437,8 +437,15 @@ describe('Recipe Validation Utilities', () => {
                 sodium: 450,
                 dietaryTags: ['mediterranean', 'one-pot'],
                 allergens: ['gluten', 'milk'],
+                mealTypes: ['lunch', 'dinner'],
             });
             expect(result).toBeNull();
+
+            const emptyMealTypes = validateRecipeCreateData({
+                ...validCreateRecipe,
+                mealTypes: [],
+            });
+            expect(emptyMealTypes).toBeNull();
         });
 
         it('should return 400 for invalid difficulty', () => {
@@ -481,6 +488,20 @@ describe('Recipe Validation Utilities', () => {
             const nonArrayResult = validateRecipeCreateData({
                 ...validCreateRecipe,
                 allergens: 'gluten' as unknown as string[],
+            });
+            expect(nonArrayResult?.status).toBe(400);
+        });
+
+        it('should return 400 for invalid mealTypes', () => {
+            const invalidMealTypeResult = validateRecipeCreateData({
+                ...validCreateRecipe,
+                mealTypes: ['breakfast', 'brunch'],
+            });
+            expect(invalidMealTypeResult?.status).toBe(400);
+
+            const nonArrayResult = validateRecipeCreateData({
+                ...validCreateRecipe,
+                mealTypes: 'breakfast' as unknown as string[],
             });
             expect(nonArrayResult?.status).toBe(400);
         });

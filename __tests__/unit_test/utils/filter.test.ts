@@ -240,6 +240,34 @@ describe('buildRecipeWhereClause', () => {
         });
     });
 
+    it('filters mealType and mealTypes using hasSome against Recipe.mealTypes', () => {
+        expect(buildRecipeWhereClause({ mealType: 'breakfast' })).toEqual({
+            mealTypes: { hasSome: ['breakfast'] },
+        });
+        expect(
+            buildRecipeWhereClause({ mealTypes: 'lunch,DINNER,lunch' })
+        ).toEqual({
+            mealTypes: { hasSome: ['lunch', 'dinner'] },
+        });
+        expect(
+            buildRecipeWhereClause({
+                mealType: 'breakfast',
+                mealTypes: ['snack', 'unknown'],
+            })
+        ).toEqual({
+            mealTypes: { hasSome: ['breakfast', 'snack'] },
+        });
+    });
+
+    it('uses sentinel value when only invalid meal types are provided', () => {
+        expect(buildRecipeWhereClause({ mealType: 'brunch' })).toEqual({
+            mealTypes: { hasSome: ['NON_EXISTENT_MEAL_TYPE'] },
+        });
+        expect(buildRecipeWhereClause({ mealTypes: 'invalid,foo' })).toEqual({
+            mealTypes: { hasSome: ['NON_EXISTENT_MEAL_TYPE'] },
+        });
+    });
+
     it('filters numeric macro ranges and ignores invalid or negative values', () => {
         expect(
             buildRecipeWhereClause({
@@ -300,6 +328,12 @@ describe('hasActiveRecipeFilterParams', () => {
         expect(
             hasActiveRecipeFilterParams({ excludeAllergens: 'gluten' })
         ).toBe(true);
+        expect(hasActiveRecipeFilterParams({ mealType: 'breakfast' })).toBe(
+            true
+        );
+        expect(hasActiveRecipeFilterParams({ mealTypes: 'lunch,dinner' })).toBe(
+            true
+        );
         expect(hasActiveRecipeFilterParams({ minProtein: '20' })).toBe(true);
         expect(hasActiveRecipeFilterParams({ maxCarbohydrates: '40' })).toBe(
             true

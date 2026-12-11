@@ -197,6 +197,10 @@ export function collectDraftFormData(
     const addCategoryFields = () => {
         const categories = form.getValues('categories');
         data.categories = Array.isArray(categories) ? categories : [];
+        const mealTypes = form.getValues('mealTypes');
+        if (Array.isArray(mealTypes)) {
+            data.mealTypes = mealTypes;
+        }
     };
     const addDescriptionFields = () => {
         const title = form.getValues('title');

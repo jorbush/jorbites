@@ -115,6 +115,7 @@ const ALLOWED_DRAFT_FIELDS: (keyof SharedDraft)[] = [
     'title',
     'description',
     'categories',
+    'mealTypes',
     'method',
     'imageSrc',
     'imageSrc1',
@@ -153,6 +154,7 @@ const STRING_FIELDS = new Set([
 
 const ARRAY_FIELDS = new Set([
     'categories',
+    'mealTypes',
     'ingredients',
     'steps',
     'coCooksIds',
@@ -597,6 +599,13 @@ export class DraftService {
                     ? sanitizedPayload.categories
                     : Array.isArray(existing?.categories)
                       ? existing.categories
+                      : [],
+            mealTypes:
+                sanitizedPayload.mealTypes !== undefined &&
+                Array.isArray(sanitizedPayload.mealTypes)
+                    ? sanitizedPayload.mealTypes
+                    : Array.isArray(existing?.mealTypes)
+                      ? existing.mealTypes
                       : [],
             title:
                 sanitizedPayload.title !== undefined
@@ -1282,6 +1291,13 @@ export class DraftService {
                     ? sanitized.categories
                     : Array.isArray(existing?.categories)
                       ? existing.categories
+                      : [],
+            mealTypes:
+                sanitized.mealTypes !== undefined &&
+                Array.isArray(sanitized.mealTypes)
+                    ? sanitized.mealTypes
+                    : Array.isArray(existing?.mealTypes)
+                      ? existing.mealTypes
                       : [],
         };
 

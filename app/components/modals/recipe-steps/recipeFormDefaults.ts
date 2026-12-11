@@ -77,6 +77,9 @@ export function buildInitialRecipeDefaultValues(
         return {
             ...emptySlots,
             categories,
+            mealTypes: Array.isArray(forkData.mealTypes)
+                ? forkData.mealTypes
+                : [],
             method: forkData.method || '',
             imageSrc: '',
             imageSrc1: '',
@@ -119,6 +122,9 @@ export function buildInitialRecipeDefaultValues(
             ...emptySlots,
             categories: Array.isArray(editData.categories)
                 ? editData.categories
+                : [],
+            mealTypes: Array.isArray(editData.mealTypes)
+                ? editData.mealTypes
                 : [],
             method: editData.method || '',
             imageSrc: editData.imageSrc || '',
@@ -168,6 +174,9 @@ export function buildInitialRecipeDefaultValues(
             categories: Array.isArray(draftData.categories)
                 ? draftData.categories
                 : [],
+            mealTypes: Array.isArray(draftData.mealTypes)
+                ? draftData.mealTypes
+                : [],
             method: draftData.method || '',
             imageSrc: draftData.imageSrc || '',
             imageSrc1: draftData.imageSrc1 || '',
@@ -201,6 +210,7 @@ export function buildInitialRecipeDefaultValues(
     return {
         ...emptySlots,
         categories: [],
+        mealTypes: [],
         method: '',
         imageSrc: '',
         imageSrc1: '',
