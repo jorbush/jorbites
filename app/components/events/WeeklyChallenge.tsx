@@ -5,6 +5,7 @@ import { IoTimeOutline } from 'react-icons/io5';
 import { SafeWeeklyChallenge } from '@/app/types';
 import Link from 'next/link';
 import { formatDateLanguage } from '@/app/utils/date-utils';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 interface WeeklyChallengeProps {
     challenge: SafeWeeklyChallenge | null;
@@ -19,6 +20,11 @@ const WeeklyChallenge: React.FC<WeeklyChallengeProps> = ({ challenge }) => {
         <Link
             href="/events/challenge_of_the_week"
             className="block"
+            onClick={() =>
+                trackAnalyticsEvent('discovery', 'weekly_challenge_click', {
+                    challenge_type: challenge.type,
+                })
+            }
         >
             <div className="group mb-10 rounded-2xl border border-neutral-200/80 bg-white/80 p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:scale-[1.01] hover:border-neutral-300 sm:p-6 dark:border-neutral-800/80 dark:bg-neutral-900/60 dark:hover:border-neutral-700">
                 <div className="mb-2">

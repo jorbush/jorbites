@@ -16,6 +16,7 @@ import RecipeModalTopActions from './recipe-steps/RecipeModalTopActions';
 import RecipeModalStepBody from './recipe-steps/RecipeModalStepBody';
 import { useRecipeLock } from '@/app/hooks/useRecipeLock';
 import { DraftData, DraftSummary } from '@/app/types/draft';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 interface RecipeModalProps {
     currentUser?: SafeUser | null;
@@ -309,7 +310,21 @@ const RecipeModalComponent: React.FC<RecipeModalProps> = ({ currentUser }) => {
 
     const isOpen = recipeModal.isOpen;
     const isEditMode = recipeModal.isEditMode;
+    const isForkMode = Boolean(recipeModal.forkRecipeData);
+    const hasActiveDraft = Boolean(recipeModal.activeDraftId);
     const onOpenSharedDraft = recipeModal.onOpenSharedDraft;
+    const wasOpenRef = useRef(false);
+
+    useEffect(() => {
+        if (isOpen && !wasOpenRef.current && !isEditMode) {
+            trackAnalyticsEvent('funnel', 'recipe_create_step', {
+                step: 'modal_open',
+                is_fork: isForkMode,
+                is_draft: hasActiveDraft,
+            });
+        }
+        wasOpenRef.current = isOpen;
+    }, [isOpen, isEditMode, isForkMode, hasActiveDraft]);
 
     useEffect(() => {
         if (

@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import getCurrentUser from '@/app/actions/getCurrentUser';
+import { emitServerAnalyticsEvent } from '@/app/lib/analytics/server';
 import { logger } from '@/app/lib/axiom/server';
 import { authenticatedRatelimit } from '@/app/lib/ratelimit';
 import {
@@ -92,6 +93,19 @@ export async function POST(request: Request) {
             courseId: trimmedCourseId,
             score: grade.score,
             total: grade.total,
+        });
+
+        after(async () => {
+            await emitServerAnalyticsEvent({
+                category: 'funnel',
+                name: 'course_step',
+                path: `/courses/${trimmedCourseId}`,
+                locale: currentUser.language || undefined,
+                props: {
+                    step: 'test_passed',
+                    course_id: trimmedCourseId,
+                },
+            });
         });
 
         return NextResponse.json({

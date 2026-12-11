@@ -5,6 +5,7 @@ import i18n from '@/app/i18n';
 import Dropdown from '@/app/components/utils/Dropdown';
 import { SafeUser } from '@/app/types';
 import { toast } from 'react-hot-toast';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 interface Language {
     code: string;
@@ -26,6 +27,9 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentUser }) => {
 
     const handleChangeLanguage = async (selectedLanguage: string) => {
         i18n.changeLanguage(selectedLanguage);
+        trackAnalyticsEvent('feature', 'language_change', {
+            language: selectedLanguage,
+        });
         if (typeof document !== 'undefined') {
             document.cookie = `i18next=${selectedLanguage};path=/;max-age=31536000;SameSite=Lax`;
         }

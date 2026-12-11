@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Modal from '@/app/components/modals/Modal';
 import Loader from '@/app/components/shared/Loader';
 import { SafeUser } from '@/app/types';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 import { useDraftInvite } from './draft-invite/useDraftInvite';
 import DraftOwnerInviteSection from './draft-invite/DraftOwnerInviteSection';
 import DraftViewerInviteSection from './draft-invite/DraftViewerInviteSection';
@@ -32,6 +33,16 @@ const DraftInviteModal: React.FC<DraftInviteModalProps> = ({ currentUser }) => {
         handleAddCollaborator,
         t,
     } = useDraftInvite(currentUser);
+
+    const wasOpenRef = useRef(false);
+    useEffect(() => {
+        if (isOpen && !wasOpenRef.current) {
+            trackAnalyticsEvent('funnel', 'collab_draft_step', {
+                step: 'invite_opened',
+            });
+        }
+        wasOpenRef.current = isOpen;
+    }, [isOpen]);
 
     const bodyContent = (
         <div

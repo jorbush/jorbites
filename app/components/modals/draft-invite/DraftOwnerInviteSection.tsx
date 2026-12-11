@@ -4,6 +4,7 @@ import React, { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiLink, FiRefreshCw, FiCopy, FiCheck } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 export interface DraftOwnerInviteSectionProps {
     inviteUrl: string;
@@ -25,6 +26,10 @@ const DraftOwnerInviteSection: React.FC<DraftOwnerInviteSectionProps> = ({
         try {
             await navigator.clipboard.writeText(inviteUrl);
             setCopied(true);
+            trackAnalyticsEvent('funnel', 'collab_draft_step', {
+                step: 'link_copied',
+                source: 'invite_modal_owner',
+            });
             toast.success(
                 t('co_cook_link_copied', {
                     defaultValue: 'Co-cook invite link copied to clipboard!',

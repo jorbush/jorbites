@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { emitServerAnalyticsEvent } from '@/app/lib/analytics/server';
 import getCurrentUser from '@/app/actions/getCurrentUser';
 import {
     unauthorizedResponse,
@@ -83,6 +84,18 @@ export async function POST(
         logger.info('POST /api/quests/[id]/complete - success', {
             questId: id,
             userId: currentUser.id,
+        });
+
+        after(async () => {
+            await emitServerAnalyticsEvent({
+                category: 'content',
+                name: 'quest_completed',
+                path: '/quests/[id]',
+                locale: currentUser.language || undefined,
+                props: {
+                    has_recipe: Boolean(body.recipeId),
+                },
+            });
         });
 
         return NextResponse.json(result.quest);

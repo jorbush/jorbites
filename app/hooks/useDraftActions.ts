@@ -6,6 +6,7 @@ import { mutate } from 'swr';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { SafeUser } from '@/app/types';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 interface UseDraftActionsProps {
     currentUser?: SafeUser | null;
@@ -292,6 +293,10 @@ export function useDraftActions({
                         });
                         await navigator.clipboard.write([clipboardItem]);
                         const finalUrl = await textPromise;
+                        trackAnalyticsEvent('funnel', 'collab_draft_step', {
+                            step: 'link_copied',
+                            source: 'drafts_modal',
+                        });
                         toast.success(
                             t('co_cook_link_copied', {
                                 defaultValue:
@@ -328,6 +333,11 @@ export function useDraftActions({
                     document.body.removeChild(textarea);
                     if (!successful) throw writeErr;
                 }
+
+                trackAnalyticsEvent('funnel', 'collab_draft_step', {
+                    step: 'link_copied',
+                    source: 'drafts_modal',
+                });
 
                 toast.success(
                     t('co_cook_link_copied', {

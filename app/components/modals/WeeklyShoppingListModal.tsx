@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-hot-toast';
 import { FiCheck } from 'react-icons/fi';
 import Modal from '@/app/components/modals/Modal';
 import { SafePlanningMeal } from '@/app/types';
+import { trackAnalyticsEvent } from '@/app/lib/analytics/client';
 
 interface WeeklyShoppingListModalProps {
     isOpen: boolean;
@@ -61,6 +62,21 @@ const WeeklyShoppingListModal: React.FC<WeeklyShoppingListModalProps> = ({
             consolidated: Array.from(consolidatedSet),
         };
     }, [meals]);
+
+    const wasOpenRef = useRef(false);
+    useEffect(() => {
+        if (isOpen && !wasOpenRef.current) {
+            trackAnalyticsEvent('feature', 'weekly_shopping_list_open', {
+                recipe_count: allIngredients.byRecipe.length,
+                ingredient_count: allIngredients.consolidated.length,
+            });
+        }
+        wasOpenRef.current = isOpen;
+    }, [
+        isOpen,
+        allIngredients.byRecipe.length,
+        allIngredients.consolidated.length,
+    ]);
 
     const toggleIngredient = (ing: string) => {
         setCheckedIngredients((prev) => ({
