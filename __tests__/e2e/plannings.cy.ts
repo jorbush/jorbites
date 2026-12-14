@@ -81,6 +81,7 @@ describe('Meal Plannings E2E', () => {
                 description:
                     'A nutritious recipe for testing meal planner diet grids and slot management.',
                 categories: ['Vegetarian'],
+                mealTypes: ['breakfast', 'lunch'],
                 ingredients: [
                     'Quinoa',
                     'Roasted chickpeas',
@@ -157,7 +158,13 @@ describe('Meal Plannings E2E', () => {
         cy.intercept('GET', '/api/search*').as('searchRecipes');
         cy.get('[data-cy="add-recipe-button"]').first().click();
 
-        // Recipe selection modal
+        // Slot-aware pre-filter chip is active and immediately fetches matching recipes
+        cy.get('[data-testid="quick-filter-meal-type-breakfast"]').should(
+            'be.visible'
+        );
+        cy.wait('@searchRecipes');
+
+        // Recipe selection modal search
         cy.get('[data-cy="recipe-select-search-input"]')
             .should('be.visible')
             .type(testRecipeTitle);

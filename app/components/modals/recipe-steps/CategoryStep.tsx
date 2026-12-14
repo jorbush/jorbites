@@ -52,15 +52,17 @@ const CategoryStep: React.FC<CategoryStepProps> = ({
         }
     };
 
+    const safeMealTypes = Array.isArray(selectedMealTypes)
+        ? selectedMealTypes
+        : EMPTY_MEAL_TYPES;
+
     const handleMealTypeToggle = (mealType: string) => {
         if (!onMealTypesChange) return;
-        const isSelected = selectedMealTypes.includes(mealType);
+        const isSelected = safeMealTypes.includes(mealType);
         if (isSelected) {
-            onMealTypesChange(
-                selectedMealTypes.filter((mt) => mt !== mealType)
-            );
+            onMealTypesChange(safeMealTypes.filter((mt) => mt !== mealType));
         } else {
-            onMealTypesChange([...selectedMealTypes, mealType]);
+            onMealTypesChange([...safeMealTypes, mealType]);
         }
     };
 
@@ -115,8 +117,7 @@ const CategoryStep: React.FC<CategoryStepProps> = ({
                     </div>
                     <div className="flex flex-wrap gap-2">
                         {MEAL_TYPES.map((mealType) => {
-                            const isSelected =
-                                selectedMealTypes.includes(mealType);
+                            const isSelected = safeMealTypes.includes(mealType);
                             const label = String(
                                 t(mealType, { defaultValue: mealType }) ||
                                     mealType

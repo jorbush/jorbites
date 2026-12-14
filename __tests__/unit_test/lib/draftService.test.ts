@@ -690,6 +690,7 @@ describe('DraftService', () => {
             const corrupted: any = {
                 draftId: 'corrupted-1',
                 categories: {},
+                mealTypes: {},
                 ingredients: {},
                 steps: {},
                 coCooksIds: {},
@@ -697,10 +698,14 @@ describe('DraftService', () => {
             };
             const normalized = DraftService.normalizeSharedDraft(corrupted);
             expect(Array.isArray(normalized.categories)).toBe(true);
+            expect(Array.isArray(normalized.mealTypes)).toBe(true);
             expect(Array.isArray(normalized.ingredients)).toBe(true);
             expect(Array.isArray(normalized.steps)).toBe(true);
             expect(Array.isArray(normalized.coCooksIds)).toBe(true);
             expect(Array.isArray(normalized.linkedRecipeIds)).toBe(true);
+
+            const normalizedSolo = DraftService.normalizeSingleDraft(corrupted);
+            expect(Array.isArray(normalizedSolo.mealTypes)).toBe(true);
         });
 
         it('should allow the owner to save any step when Redis has corrupted object fields for linkedRecipeIds', async () => {
@@ -755,6 +760,7 @@ describe('DraftService', () => {
 
             expect(result.success).toBe(true);
             expect(Array.isArray(result.draft?.categories)).toBe(true);
+            expect(Array.isArray(result.draft?.mealTypes)).toBe(true);
             expect(Array.isArray(result.draft?.ingredients)).toBe(true);
             expect(Array.isArray(result.draft?.steps)).toBe(true);
             expect(Array.isArray(result.draft?.linkedRecipeIds)).toBe(true);

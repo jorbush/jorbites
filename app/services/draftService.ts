@@ -394,6 +394,7 @@ export class DraftService {
             ...draft,
             type: 'shared',
             categories: Array.isArray(draft.categories) ? draft.categories : [],
+            mealTypes: Array.isArray(draft.mealTypes) ? draft.mealTypes : [],
             ingredients: Array.isArray(draft.ingredients)
                 ? draft.ingredients
                 : [],
@@ -419,6 +420,7 @@ export class DraftService {
             ...draft,
             type: 'solo',
             categories: Array.isArray(draft.categories) ? draft.categories : [],
+            mealTypes: Array.isArray(draft.mealTypes) ? draft.mealTypes : [],
             ingredients: Array.isArray(draft.ingredients)
                 ? draft.ingredients
                 : [],

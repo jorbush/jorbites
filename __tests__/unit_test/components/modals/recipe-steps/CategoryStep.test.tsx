@@ -245,4 +245,22 @@ describe('<CategoryStep />', () => {
         fireEvent.click(breakfastBtn);
         expect(onMealTypesChange).toHaveBeenCalledWith(['snack']);
     });
+
+    it('gracefully handles non-array selectedMealTypes without throwing', () => {
+        const onMealTypesChange = vi.fn();
+
+        render(
+            <CategoryStep
+                {...mockProps}
+                selectedMealTypes={{} as unknown as string[]}
+                onMealTypesChange={onMealTypesChange}
+            />
+        );
+
+        const breakfastBtn = screen.getByTestId('meal-type-option-breakfast');
+        expect(breakfastBtn.getAttribute('aria-pressed')).toBe('false');
+
+        fireEvent.click(breakfastBtn);
+        expect(onMealTypesChange).toHaveBeenCalledWith(['breakfast']);
+    });
 });

@@ -202,7 +202,9 @@ const RecipeStepContent: React.FC<RecipeStepContentProps> = ({
                     onCategorySelect={(selectedCategories) =>
                         setCustomValue('categories', selectedCategories)
                     }
-                    selectedMealTypes={mealTypes || []}
+                    selectedMealTypes={
+                        Array.isArray(mealTypes) ? mealTypes : []
+                    }
                     onMealTypesChange={(selectedMealTypes) =>
                         setCustomValue('mealTypes', selectedMealTypes)
                     }
