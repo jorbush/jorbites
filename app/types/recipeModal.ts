@@ -5,7 +5,6 @@ export interface EditRecipeData {
     title: string;
     description: string;
     categories?: string[];
-    mealTypes?: string[];
     method: string;
     imageSrc: string;
     imageSrc1?: string;

@@ -34,7 +34,6 @@ export default function RecipeCreateClient({
                     categories: forkFromRecipe.categories?.filter(
                         (cat) => cat.toLowerCase() !== 'award-winning'
                     ),
-                    mealTypes: forkFromRecipe.mealTypes || [],
                     method: forkFromRecipe.method,
                     ingredients: forkFromRecipe.ingredients,
                     steps: forkFromRecipe.steps,

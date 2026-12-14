@@ -147,7 +147,6 @@ const RecipeModalContent: React.FC<{
         getValues,
         errors,
         categories,
-        mealTypes,
         minutes,
         prepTime,
         cookTime,
@@ -250,7 +249,6 @@ const RecipeModalContent: React.FC<{
                         isViewer,
                     }}
                     categories={categories}
-                    mealTypes={mealTypes}
                     setCustomValue={setCustomValue}
                     numIngredients={numIngredients}
                     register={register}

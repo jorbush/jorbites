@@ -238,7 +238,7 @@ export function syncRemoteDraftToForm(
         });
     };
 
-    applyStepFields(STEPS.CATEGORY, ['categories', 'mealTypes']);
+    applyStepFields(STEPS.CATEGORY, ['categories']);
     applyStepFields(STEPS.DESCRIPTION, [
         'title',
         'description',
@@ -368,10 +368,7 @@ export function detectStepConflict(
     }
 
     const stepFieldsMap: Record<number, { key: string; fields: string[] }> = {
-        [STEPS.CATEGORY]: {
-            key: 'categories',
-            fields: ['categories', 'mealTypes'],
-        },
+        [STEPS.CATEGORY]: { key: 'categories', fields: ['categories'] },
         [STEPS.DESCRIPTION]: {
             key: 'description',
             fields: ['title', 'description', 'minutes', 'prepTime', 'cookTime'],
@@ -494,9 +491,6 @@ export function forceApplyStepFields(
         case STEPS.CATEGORY:
             if (remote.categories !== undefined) {
                 setValue('categories', remote.categories, setOptions);
-            }
-            if (remote.mealTypes !== undefined) {
-                setValue('mealTypes', remote.mealTypes, setOptions);
             }
             break;
         case STEPS.DESCRIPTION:

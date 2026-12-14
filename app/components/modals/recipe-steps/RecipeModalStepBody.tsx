@@ -25,7 +25,6 @@ export interface RecipeModalStepBodyProps {
     step: number;
     lockState?: RecipeLockState;
     categories?: string[];
-    mealTypes?: string[];
     setCustomValue: (id: string, value: unknown) => void;
     numIngredients: number;
     register: UseFormRegister<FieldValues>;
@@ -68,7 +67,6 @@ const RecipeStepContent: React.FC<RecipeStepContentProps> = ({
     step,
     lockState,
     categories,
-    mealTypes,
     setCustomValue,
     numIngredients,
     register,
@@ -201,12 +199,6 @@ const RecipeStepContent: React.FC<RecipeStepContentProps> = ({
                     selectedCategories={categories || []}
                     onCategorySelect={(selectedCategories) =>
                         setCustomValue('categories', selectedCategories)
-                    }
-                    selectedMealTypes={
-                        Array.isArray(mealTypes) ? mealTypes : []
-                    }
-                    onMealTypesChange={(selectedMealTypes) =>
-                        setCustomValue('mealTypes', selectedMealTypes)
                     }
                 />
             );
