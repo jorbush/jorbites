@@ -227,5 +227,55 @@ describe('Search API Error Handling', () => {
                 })
             );
         });
+
+        it('should filter recipes by mealType and mealTypes without a text query', async () => {
+            mockedSession = {
+                expires: 'expires',
+                user: {
+                    name: 'test',
+                    email: 'test@a.com',
+                },
+            };
+            (prisma.user.findUnique as jest.Mock).mockResolvedValue(mockUser);
+
+            const mockRequest = {
+                url: 'http://localhost:3000/api/search?type=recipes&mealType=breakfast',
+            } as Request;
+
+            const response = await SearchGET(mockRequest);
+
+            expect(response.status).toBe(200);
+            expect(prisma.user.findMany).not.toHaveBeenCalled();
+            expect(prisma.recipe.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: {
+                        mealTypes: { hasSome: ['breakfast'] },
+                    },
+                    select: expect.objectContaining({
+                        mealTypes: true,
+                    }),
+                    take: 12,
+                })
+            );
+
+            jest.clearAllMocks();
+            (prisma.user.findUnique as jest.Mock).mockResolvedValue(mockUser);
+
+            const multiRequest = {
+                url: 'http://localhost:3000/api/search?type=recipes&mealTypes=lunch,dinner&maxCalories=600',
+            } as Request;
+
+            const multiResponse = await SearchGET(multiRequest);
+            expect(multiResponse.status).toBe(200);
+            expect(prisma.recipe.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: {
+                        mealTypes: { hasSome: ['lunch', 'dinner'] },
+                        calories: { lte: 600 },
+                    },
+                    take: 12,
+                })
+            );
+        });
     });
 });

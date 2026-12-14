@@ -303,12 +303,16 @@ describe('RecipeSelectModal', () => {
 
         expect(screen.getByTestId('macro-suggestion-banner')).toBeDefined();
 
-        // Auto-fetches on open with pre-filled remaining budget
+        // Auto-fetches on open with pre-filled remaining budget + suggested slot mealType
         await waitFor(() => {
             expect(axios.get).toHaveBeenCalledWith(
-                '/api/search?type=recipes&maxCalories=500&minProtein=35&orderBy=highest_protein'
+                '/api/search?type=recipes&mealType=dinner&maxCalories=500&minProtein=35&orderBy=highest_protein'
             );
         });
+
+        expect(
+            screen.getByTestId('quick-filter-meal-type-dinner')
+        ).toBeDefined();
 
         await waitFor(() => {
             expect(screen.getByText('Grilled Salmon Bowl')).toBeDefined();
@@ -318,9 +322,14 @@ describe('RecipeSelectModal', () => {
             ).toContain('42g');
         });
 
-        // Switch target meal slot
+        // Switch target meal slot -> updates active mealType filter and re-fetches
         fireEvent.click(screen.getByTestId('suggestion-slot-lunch'));
         expect(mockMealChange).toHaveBeenCalledWith('lunch');
+        await waitFor(() => {
+            expect(axios.get).toHaveBeenCalledWith(
+                '/api/search?type=recipes&mealType=lunch&maxCalories=500&minProtein=35&orderBy=highest_protein'
+            );
+        });
 
         // Enable optional carb cap
         fireEvent.click(
@@ -328,7 +337,7 @@ describe('RecipeSelectModal', () => {
         );
         await waitFor(() => {
             expect(axios.get).toHaveBeenCalledWith(
-                '/api/search?type=recipes&maxCalories=500&minProtein=35&maxCarbohydrates=60&orderBy=highest_protein'
+                '/api/search?type=recipes&mealType=lunch&maxCalories=500&minProtein=35&maxCarbohydrates=60&orderBy=highest_protein'
             );
         });
 
@@ -336,8 +345,114 @@ describe('RecipeSelectModal', () => {
         fireEvent.click(screen.getByTestId('budget-chip-minProtein'));
         await waitFor(() => {
             expect(axios.get).toHaveBeenCalledWith(
-                '/api/search?type=recipes&maxCalories=500&maxCarbohydrates=60&orderBy=lowest_calories'
+                '/api/search?type=recipes&mealType=lunch&maxCalories=500&maxCarbohydrates=60&orderBy=lowest_calories'
             );
+        });
+    });
+
+    it('pre-filters by initialMealType with a removable chip and immediately fetches recommendations', async () => {
+        const mockRecipes = [
+            {
+                id: 'recipe-oats',
+                title: 'Berry Protein Oats',
+                imageSrc: '/oats.jpg',
+                calories: 380,
+                mealTypes: ['breakfast', 'snack'],
+                user: { name: 'Chef Ana' },
+            },
+        ];
+
+        vi.mocked(axios.get).mockResolvedValue({
+            data: { recipes: mockRecipes },
+        });
+
+        render(
+            <RecipeSelectModal
+                isOpen={true}
+                onClose={vi.fn()}
+                onSelect={vi.fn()}
+                initialMealType="breakfast"
+            />
+        );
+
+        const chip = screen.getByTestId('quick-filter-meal-type-breakfast');
+        expect(chip).toBeDefined();
+
+        await waitFor(() => {
+            expect(axios.get).toHaveBeenCalledWith(
+                '/api/search?type=recipes&mealType=breakfast'
+            );
+        });
+
+        await waitFor(() => {
+            expect(screen.getByText('Berry Protein Oats')).toBeDefined();
+        });
+
+        // Dismiss the breakfast chip with one click
+        fireEvent.click(chip);
+        expect(
+            screen.queryByTestId('quick-filter-meal-type-breakfast')
+        ).toBeNull();
+        expect(screen.getByText('type_to_search')).toBeDefined();
+    });
+
+    it('shows one-click Include all meal types fallback when mealType + macro filters return no results', async () => {
+        vi.mocked(axios.get)
+            .mockResolvedValueOnce({ data: { recipes: [] } })
+            .mockResolvedValueOnce({
+                data: {
+                    recipes: [
+                        {
+                            id: 'recipe-any',
+                            title: 'Turkey Wrap',
+                            imageSrc: '/wrap.jpg',
+                            calories: 410,
+                            protein: 38,
+                            user: { name: 'Chef Jordi' },
+                        },
+                    ],
+                },
+            });
+
+        render(
+            <RecipeSelectModal
+                isOpen={true}
+                onClose={vi.fn()}
+                onSelect={vi.fn()}
+                suggestionContext={{
+                    day: 'monday',
+                    mealType: 'snack',
+                    availableMealTypes: ['snack', 'dinner'],
+                    onMealTypeChange: vi.fn(),
+                    initialBudget: {
+                        maxCalories: 450,
+                        minProtein: 35,
+                    },
+                }}
+            />
+        );
+
+        await waitFor(() => {
+            expect(axios.get).toHaveBeenCalledWith(
+                '/api/search?type=recipes&mealType=snack&maxCalories=450&minProtein=35&orderBy=highest_protein'
+            );
+        });
+
+        const fallbackBtn = await screen.findByTestId(
+            'include-all-meal-types-button'
+        );
+        expect(fallbackBtn).toBeDefined();
+
+        fireEvent.click(fallbackBtn);
+
+        await waitFor(() => {
+            expect(axios.get).toHaveBeenCalledWith(
+                '/api/search?type=recipes&maxCalories=450&minProtein=35&orderBy=highest_protein'
+            );
+        });
+
+        await waitFor(() => {
+            expect(screen.getByText('Turkey Wrap')).toBeDefined();
         });
     });
 });

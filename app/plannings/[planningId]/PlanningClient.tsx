@@ -40,6 +40,7 @@ const PlanningClient: React.FC<PlanningClientProps> = ({
         meals,
         isSaving,
         isRecipeSelectOpen,
+        activeSlot,
         suggestionContext,
         handleCloseRecipeSelect,
         handleFillRemainingMacros,
@@ -144,6 +145,7 @@ const PlanningClient: React.FC<PlanningClientProps> = ({
                 isOpen={isRecipeSelectOpen}
                 onClose={handleCloseRecipeSelect}
                 onSelect={handleRecipeSelect}
+                initialMealType={activeSlot?.mealType ?? null}
                 suggestionContext={suggestionContext}
             />
 

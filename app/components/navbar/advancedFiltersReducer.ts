@@ -9,6 +9,7 @@ export interface AdvancedFiltersState {
     tempDifficulty: string;
     tempDietaryTags: string[];
     tempExcludeAllergens: string[];
+    tempMealTypes: string[];
     tempMinProtein: string;
     tempMaxCarbohydrates: string;
     tempMaxFat: string;
@@ -25,6 +26,7 @@ export interface SyncFiltersPayload {
     difficulty: string;
     dietaryTags: string[];
     excludeAllergens: string[];
+    mealTypes: string[];
     minProtein: string;
     maxCarbohydrates: string;
     maxFat: string;
@@ -41,6 +43,7 @@ export type AdvancedFiltersAction =
     | { type: 'SET_DIFFICULTY'; payload: string }
     | { type: 'TOGGLE_DIETARY_TAG'; payload: string }
     | { type: 'TOGGLE_EXCLUDE_ALLERGEN'; payload: string }
+    | { type: 'TOGGLE_MEAL_TYPE'; payload: string }
     | { type: 'SET_MIN_PROTEIN'; payload: string }
     | { type: 'SET_MAX_CARBOHYDRATES'; payload: string }
     | { type: 'SET_MAX_FAT'; payload: string }
@@ -92,6 +95,14 @@ export function advancedFiltersReducer(
                     action.payload
                 ),
             };
+        case 'TOGGLE_MEAL_TYPE':
+            return {
+                ...state,
+                tempMealTypes: toggleListItem(
+                    state.tempMealTypes,
+                    action.payload
+                ),
+            };
         case 'SET_MIN_PROTEIN':
             return { ...state, tempMinProtein: action.payload };
         case 'SET_MAX_CARBOHYDRATES':
@@ -111,6 +122,7 @@ export function advancedFiltersReducer(
                 tempDifficulty: action.payload.difficulty,
                 tempDietaryTags: action.payload.dietaryTags,
                 tempExcludeAllergens: action.payload.excludeAllergens,
+                tempMealTypes: action.payload.mealTypes,
                 tempMinProtein: action.payload.minProtein,
                 tempMaxCarbohydrates: action.payload.maxCarbohydrates,
                 tempMaxFat: action.payload.maxFat,
@@ -128,6 +140,7 @@ export function advancedFiltersReducer(
                 tempDifficulty: '',
                 tempDietaryTags: [],
                 tempExcludeAllergens: [],
+                tempMealTypes: [],
                 tempMinProtein: '',
                 tempMaxCarbohydrates: '',
                 tempMaxFat: '',

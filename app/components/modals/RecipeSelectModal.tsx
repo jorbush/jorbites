@@ -16,18 +16,22 @@ interface RecipeSelectModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSelect: (recipe: any) => void;
+    initialMealType?: string | null;
     suggestionContext?: MacroSuggestionContext | null;
 }
 
 const RecipeSelectModalContent: React.FC<
     Omit<RecipeSelectModalProps, 'isOpen'>
-> = ({ onClose, onSelect, suggestionContext }) => {
+> = ({ onClose, onSelect, initialMealType, suggestionContext }) => {
     const { t } = useTranslation();
+    const effectiveInitialMealType =
+        suggestionContext?.mealType ?? initialMealType ?? null;
     const {
         query,
         difficulty,
         selectedTags,
         excludedAllergens,
+        mealType,
         macroBudget,
         results,
         isLoading,
@@ -36,10 +40,27 @@ const RecipeSelectModalContent: React.FC<
         handleToggleDifficulty,
         handleToggleTag,
         handleToggleAllergen,
+        handleSetMealType,
+        handleClearMealType,
         handleSetMacroBudgetField,
         handleClearFilters,
         resetSearch,
-    } = useRecipeSelectSearch(suggestionContext?.initialBudget);
+    } = useRecipeSelectSearch(
+        suggestionContext?.initialBudget,
+        effectiveInitialMealType
+    );
+
+    const effectiveSuggestionContext = suggestionContext
+        ? {
+              ...suggestionContext,
+              onMealTypeChange: suggestionContext.onMealTypeChange
+                  ? (nextMealType: string) => {
+                        suggestionContext.onMealTypeChange?.(nextMealType);
+                        handleSetMealType(nextMealType);
+                    }
+                  : undefined,
+          }
+        : null;
 
     const handleClose = () => {
         resetSearch();
@@ -63,9 +84,9 @@ const RecipeSelectModalContent: React.FC<
 
     const bodyContent = (
         <div className="flex flex-col gap-4 text-black dark:text-neutral-100">
-            {suggestionContext && (
+            {effectiveSuggestionContext && (
                 <RecipeSelectBudgetBar
-                    suggestionContext={suggestionContext}
+                    suggestionContext={effectiveSuggestionContext}
                     macroBudget={macroBudget}
                     onSetMacroBudgetField={handleSetMacroBudgetField}
                     t={t}
@@ -96,10 +117,12 @@ const RecipeSelectModalContent: React.FC<
             </div>
 
             <RecipeSelectFilters
+                mealType={mealType}
                 difficulty={difficulty}
                 selectedTags={selectedTags}
                 excludedAllergens={excludedAllergens}
                 hasActiveFilters={hasActiveFilters}
+                onClearMealType={handleClearMealType}
                 onToggleDifficulty={handleToggleDifficulty}
                 onToggleTag={handleToggleTag}
                 onToggleAllergen={handleToggleAllergen}
@@ -111,6 +134,8 @@ const RecipeSelectModalContent: React.FC<
                 results={results}
                 isLoading={isLoading}
                 canShowNoResults={canShowNoResults}
+                activeMealType={mealType}
+                onClearMealType={handleClearMealType}
                 onSelectRecipe={handleSelectRecipe}
                 t={t}
             />
@@ -133,6 +158,7 @@ const RecipeSelectModal: React.FC<RecipeSelectModalProps> = ({
     isOpen,
     onClose,
     onSelect,
+    initialMealType,
     suggestionContext,
 }) => {
     if (!isOpen) {
@@ -143,6 +169,7 @@ const RecipeSelectModal: React.FC<RecipeSelectModalProps> = ({
         <RecipeSelectModalContent
             onClose={onClose}
             onSelect={onSelect}
+            initialMealType={initialMealType}
             suggestionContext={suggestionContext}
         />
     );

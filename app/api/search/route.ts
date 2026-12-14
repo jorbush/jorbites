@@ -30,6 +30,8 @@ export async function GET(request: Request) {
         const dietaryTags = url.searchParams.get('dietaryTags') || undefined;
         const excludeAllergens =
             url.searchParams.get('excludeAllergens') || undefined;
+        const mealType = url.searchParams.get('mealType') || undefined;
+        const mealTypes = url.searchParams.get('mealTypes') || undefined;
         const maxCalories = url.searchParams.get('maxCalories') || undefined;
         const minProtein = url.searchParams.get('minProtein') || undefined;
         const maxCarbohydrates =
@@ -47,6 +49,8 @@ export async function GET(request: Request) {
             difficulty?.trim() ||
             parseListParam(dietaryTags).length > 0 ||
             parseListParam(excludeAllergens).length > 0 ||
+            parseListParam(mealType).length > 0 ||
+            parseListParam(mealTypes).length > 0 ||
             hasNumericParam(maxCalories) ||
             hasNumericParam(minProtein) ||
             hasNumericParam(maxCarbohydrates) ||
@@ -112,6 +116,7 @@ export async function GET(request: Request) {
             difficulty?: string | null;
             dietaryTags?: string[];
             allergens?: string[];
+            mealTypes?: string[];
             categories?: string[];
             ingredients?: string[];
             user: {
@@ -151,6 +156,8 @@ export async function GET(request: Request) {
                 difficulty,
                 dietaryTags,
                 excludeAllergens,
+                mealType,
+                mealTypes,
                 maxCalories,
                 minProtein,
                 maxCarbohydrates,
@@ -179,6 +186,7 @@ export async function GET(request: Request) {
                     difficulty: true,
                     dietaryTags: true,
                     allergens: true,
+                    mealTypes: true,
                     categories: true,
                     ingredients: true,
                     user: {

@@ -7,14 +7,26 @@ interface RecipeSelectResultsProps {
     results: any[];
     isLoading: boolean;
     canShowNoResults: boolean;
+    activeMealType?: string | null;
+    onClearMealType?: () => void;
     onSelectRecipe: (recipe: any) => void;
     t: any;
 }
+
+const translateOrFallback = (t: any, key: string, fallback: string): string => {
+    const value = t?.(key, { defaultValue: fallback });
+    if (!value || value === key) {
+        return fallback;
+    }
+    return String(value);
+};
 
 export const RecipeSelectResults: React.FC<RecipeSelectResultsProps> = ({
     results,
     isLoading,
     canShowNoResults,
+    activeMealType,
+    onClearMealType,
     onSelectRecipe,
     t,
 }) => {
@@ -132,8 +144,33 @@ export const RecipeSelectResults: React.FC<RecipeSelectResultsProps> = ({
     return (
         <div className="max-h-[300px] overflow-y-auto pr-1">
             {canShowNoResults ? (
-                <div className="text-neutral-450 py-6 text-center text-sm font-light">
-                    {t('no_recipes_found')}
+                <div className="flex flex-col items-center gap-2.5 py-6 text-center">
+                    <div className="text-neutral-450 text-sm font-light">
+                        {t('no_recipes_found')}
+                    </div>
+                    {activeMealType && onClearMealType && (
+                        <>
+                            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                {translateOrFallback(
+                                    t,
+                                    'no_meal_type_recipes_hint',
+                                    'No recipes match this meal slot and filters yet.'
+                                )}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={onClearMealType}
+                                data-testid="include-all-meal-types-button"
+                                className="border-green-450/50 bg-green-450/15 hover:bg-green-450/30 dark:border-green-450/40 dark:bg-green-450/15 dark:hover:bg-green-450/25 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold text-neutral-900 transition dark:text-neutral-100"
+                            >
+                                {translateOrFallback(
+                                    t,
+                                    'include_all_meal_types',
+                                    'Include all meal types'
+                                )}
+                            </button>
+                        </>
+                    )}
                 </div>
             ) : (
                 <div className="text-neutral-450 py-8 text-center text-sm font-light dark:text-neutral-500">

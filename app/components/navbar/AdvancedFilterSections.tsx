@@ -4,6 +4,7 @@ import React from 'react';
 import { IconType } from 'react-icons';
 import {
     DIETARY_TAGS,
+    MEAL_TYPES,
     RECIPE_ALLERGENS,
     RECIPE_CUISINES,
     RECIPE_DIFFICULTIES,
@@ -28,6 +29,46 @@ const ACTIVE_PILL_CLASS =
 
 const INACTIVE_PILL_CLASS =
     'border-neutral-200/80 bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:border-neutral-700/60 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700';
+
+interface MealTypesFilterSectionProps {
+    selectedMealTypes: string[];
+    onToggleMealType: (mealType: string) => void;
+    t: FilterTranslateFn;
+}
+
+export const MealTypesFilterSection: React.FC<MealTypesFilterSectionProps> = ({
+    selectedMealTypes,
+    onToggleMealType,
+    t,
+}) => (
+    <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            {t('meal_types', { defaultValue: 'Meal type' }) || 'Meal type'}
+        </span>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {MEAL_TYPES.map((mealType) => {
+                const label =
+                    t(mealType, { defaultValue: mealType }) || mealType;
+                const isSelected = selectedMealTypes.includes(mealType);
+
+                return (
+                    <button
+                        key={mealType}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => onToggleMealType(mealType)}
+                        className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition ${
+                            isSelected ? ACTIVE_PILL_CLASS : INACTIVE_PILL_CLASS
+                        }`}
+                        data-testid={`meal-type-pill-${mealType}`}
+                    >
+                        {label}
+                    </button>
+                );
+            })}
+        </div>
+    </div>
+);
 
 interface DifficultyFilterSectionProps {
     difficulty: string;

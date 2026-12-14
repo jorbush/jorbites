@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import {
     DIETARY_TAGS,
+    MEAL_TYPES,
     RECIPE_ALLERGENS,
     RECIPE_CUISINES,
     RECIPE_DIFFICULTIES,
@@ -61,6 +62,7 @@ export const ADVANCED_FILTER_QUERY_PARAMS = [
     'difficulty',
     'dietaryTags',
     'excludeAllergens',
+    'mealTypes',
     'minProtein',
     'maxCarbohydrates',
     'maxFat',
@@ -80,6 +82,8 @@ export interface IRecipeFilterParams {
     difficulty?: string;
     dietaryTags?: string | string[];
     excludeAllergens?: string | string[];
+    mealType?: string;
+    mealTypes?: string | string[];
     minProtein?: number | string;
     maxProtein?: number | string;
     minCarbohydrates?: number | string;
@@ -238,6 +242,7 @@ const applyIntRangeFilter = (
 
 const ALLOWED_DIETARY_TAGS = new Set<string>(DIETARY_TAGS);
 const ALLOWED_ALLERGENS = new Set<string>(RECIPE_ALLERGENS);
+const ALLOWED_MEAL_TYPES = new Set<string>(MEAL_TYPES);
 
 export const buildRecipeWhereClause = (
     params: IRecipeFilterParams,
@@ -257,6 +262,8 @@ export const buildRecipeWhereClause = (
         difficulty,
         dietaryTags,
         excludeAllergens,
+        mealType,
+        mealTypes,
         minProtein,
         maxProtein,
         minCarbohydrates,
@@ -354,6 +361,29 @@ export const buildRecipeWhereClause = (
         }
     }
 
+    const rawMealTypeValues: string[] = [];
+    if (typeof mealType === 'string') {
+        rawMealTypeValues.push(mealType);
+    }
+    if (Array.isArray(mealTypes)) {
+        rawMealTypeValues.push(...mealTypes);
+    } else if (typeof mealTypes === 'string') {
+        rawMealTypeValues.push(mealTypes);
+    }
+
+    const parsedMealTypes = parseListParam(rawMealTypeValues);
+    if (parsedMealTypes.length > 0) {
+        const validMealTypes = parsedMealTypes.filter((mt) =>
+            ALLOWED_MEAL_TYPES.has(mt)
+        );
+        query.mealTypes = {
+            hasSome:
+                validMealTypes.length > 0
+                    ? validMealTypes
+                    : ['NON_EXISTENT_MEAL_TYPE'],
+        };
+    }
+
     return applyOrderByWhereFilters(query, orderBy);
 };
 
@@ -373,6 +403,8 @@ export const hasActiveRecipeFilterParams = (
         params.difficulty ||
         parseListParam(params.dietaryTags).length > 0 ||
         parseListParam(params.excludeAllergens).length > 0 ||
+        parseListParam(params.mealType).length > 0 ||
+        parseListParam(params.mealTypes).length > 0 ||
         params.minProtein ||
         params.maxProtein ||
         params.minCarbohydrates ||
