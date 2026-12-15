@@ -3,7 +3,7 @@ title: 'Privacy Policy'
 description: 'Jorbites Privacy Policy'
 ---
 
-Last Updated: November 25, 2026
+Last Updated: December 15, 2026
 
 This Privacy Policy explains how **Jorbites** ("we", "us", or "our") collects, uses, stores, and discloses your personal information when you use our website, accessible at [https://jorbites.com](https://jorbites.com) (the "Website"), and our associated microservices (collectively, the "Platform").
 
@@ -57,7 +57,7 @@ When processing personal data under the GDPR, we rely on the following legal bas
 
 We do **not** sell or rent your personal data. We share data only with service providers necessary to operate the Platform:
 
-- **Hosting & Infrastructure**: [Vercel](https://vercel.com/legal/privacy-policy), [Hostinger](https://www.hostinger.com/privacy).
+- **Hosting, DNS & Infrastructure**: [Vercel](https://vercel.com/legal/privacy-policy), [Cloudflare](https://www.cloudflare.com/privacypolicy/) (DNS & domain registration).
 - **Databases & Caching**: [MongoDB](https://www.mongodb.com/legal/privacy-policy), [Upstash Redis](https://upstash.com/trust/privacy.pdf), [Turso](https://turso.tech/privacy-policy) (EU region for anonymous analytics).
 - **Event Streaming**: [Aiven](https://aiven.io/privacy) (Managed Kafka).
 - **Media Storage & Delivery**: [Cloudinary](https://cloudinary.com/privacy), [Cloudflare R2](https://www.cloudflare.com/privacypolicy/).

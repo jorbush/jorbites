@@ -3,7 +3,7 @@ title: 'Terms of Service'
 description: 'Jorbites Terms of Service'
 ---
 
-Last Updated: November 25, 2026
+Last Updated: December 15, 2026
 
 Welcome to **Jorbites** ("we", "us", or "our"), an independent open-source community project. These Terms of Service ("Terms") govern your access to and use of the Jorbites platform, website accessible at [https://jorbites.com](https://jorbites.com), and related services (collectively, the "Platform").
 
@@ -52,7 +52,7 @@ Courses and completion certificates offered on the Platform are informal communi
 
 ## 8. Third-Party Links & Infrastructure
 
-The Platform relies on third-party infrastructure providers including [Vercel](https://vercel.com), [Hostinger](https://www.hostinger.com), [MongoDB](https://www.mongodb.com), [Cloudinary](https://cloudinary.com/), [Cloudflare R2](https://www.cloudflare.com/), [Upstash](https://www.upstash.com/), [Axiom](https://axiom.co), [Aiven](https://aiven.io/), and [Turso](https://turso.tech/). We are not responsible for the availability, policies, or content of third-party websites or services linked to or integrated with the Platform.
+The Platform relies on third-party infrastructure providers including [Vercel](https://vercel.com), [MongoDB](https://www.mongodb.com), [Cloudinary](https://cloudinary.com/), [Cloudflare](https://www.cloudflare.com/) (DNS, domain registration, and R2), [Upstash](https://www.upstash.com/), [Axiom](https://axiom.co), [Aiven](https://aiven.io/), and [Turso](https://turso.tech/). We are not responsible for the availability, policies, or content of third-party websites or services linked to or integrated with the Platform.
 
 ## 9. Disclaimer of Warranties & Limitation of Liability
 

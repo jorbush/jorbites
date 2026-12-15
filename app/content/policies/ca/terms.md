@@ -3,7 +3,7 @@ title: 'Termes i Condicions'
 description: 'Termes i Condicions de Jorbites'
 ---
 
-Última actualització: 25 de novembre de 2026
+Última actualització: 15 de desembre de 2026
 
 Benvingut a **Jorbites** ("nosaltres", "nostre" o "ens"), un projecte comunitari independent i de codi obert. Aquests Termes i Condicions ("Termes") regeixen el vostre accés i ús de la plataforma Jorbites, el lloc web accessible a [https://jorbites.com](https://jorbites.com) i els serveis relacionats (col·lectivament, la "Plataforma").
 
@@ -52,7 +52,7 @@ Els cursos i certificats de finalització oferts a la Plataforma són reconeixem
 
 ## 8. Enllaços de Tercers i Infraestructura
 
-La Plataforma depèn de proveïdors d'infraestructura de tercers, inclosos [Vercel](https://vercel.com), [Hostinger](https://www.hostinger.com), [MongoDB](https://www.mongodb.com), [Cloudinary](https://cloudinary.com/), [Cloudflare R2](https://www.cloudflare.com/), [Upstash](https://www.upstash.com/), [Axiom](https://axiom.co), [Aiven](https://aiven.io/) i [Turso](https://turso.tech/). No som responsables de la disponibilitat, polítiques o contingut de llocs o serveis de tercers enllaçats o integrats.
+La Plataforma depèn de proveïdors d'infraestructura de tercers, inclosos [Vercel](https://vercel.com), [MongoDB](https://www.mongodb.com), [Cloudinary](https://cloudinary.com/), [Cloudflare](https://www.cloudflare.com/) (DNS, registre de domini i R2), [Upstash](https://www.upstash.com/), [Axiom](https://axiom.co), [Aiven](https://aiven.io/) i [Turso](https://turso.tech/). No som responsables de la disponibilitat, polítiques o contingut de llocs o serveis de tercers enllaçats o integrats.
 
 ## 9. Exclusió de Garanties i Limitació de Responsabilitat
 

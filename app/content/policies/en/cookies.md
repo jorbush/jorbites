@@ -3,7 +3,7 @@ title: 'Cookies Policy'
 description: 'Jorbites Cookies Policy'
 ---
 
-Last Updated: November 25, 2026
+Last Updated: December 15, 2026
 
 This Cookies Policy explains how **Jorbites** ("we", "us", or "our") uses cookies, browser local storage (`localStorage` / `sessionStorage`), and service workers on our website, accessible at [https://jorbites.com](https://jorbites.com) (the "Website").
 
@@ -49,7 +49,7 @@ We utilize [Vercel Speed Insights](https://vercel.com/docs/speed-insights) to me
 
 Our Website relies on third-party infrastructure providers that process standard technical network connections:
 
-- **Hosting**: [Vercel Privacy Policy](https://vercel.com/legal/privacy-policy), [Hostinger Privacy Policy](https://www.hostinger.com/privacy)
+- **Hosting & DNS**: [Vercel Privacy Policy](https://vercel.com/legal/privacy-policy), [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)
 - **Database & Caching**: [MongoDB Privacy Policy](https://www.mongodb.com/legal/privacy-policy), [Upstash Privacy Policy](https://upstash.com/trust/privacy.pdf), [Turso Privacy Policy](https://turso.tech/privacy-policy)
 - **Event Streaming**: [Aiven Privacy Policy](https://aiven.io/privacy)
 - **Media Storage**: [Cloudinary Privacy Policy](https://cloudinary.com/privacy), [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)

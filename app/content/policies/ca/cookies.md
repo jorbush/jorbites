@@ -3,7 +3,7 @@ title: 'Política de Cookies'
 description: 'Política de Cookies de Jorbites'
 ---
 
-Última actualització: 25 de novembre de 2026
+Última actualització: 15 de desembre de 2026
 
 Aquesta Política de Cookies explica com **Jorbites** ("nosaltres", "nostre" o "ens") utilitza cookies, emmagatzematge local del navegador (`localStorage` / `sessionStorage`) i service workers al nostre lloc web, accessible a [https://jorbites.com](https://jorbites.com) (el "Lloc Web").
 
@@ -49,7 +49,7 @@ Utilitzem [Vercel Speed Insights](https://vercel.com/docs/speed-insights) per me
 
 El nostre Lloc Web depèn de proveïdors d'infraestructura de tercers que processen connexions de xarxa tècniques estàndard:
 
-- **Allotjament**: [Política de Privacitat de Vercel](https://vercel.com/legal/privacy-policy), [Política de Privacitat de Hostinger](https://www.hostinger.com/privacy)
+- **Allotjament i DNS**: [Política de Privacitat de Vercel](https://vercel.com/legal/privacy-policy), [Política de Privacitat de Cloudflare](https://www.cloudflare.com/privacypolicy/)
 - **Base de Dades i Memòria Catxé**: [Política de Privacitat de MongoDB](https://www.mongodb.com/legal/privacy-policy), [Política de Privacitat d'Upstash](https://upstash.com/trust/privacy.pdf), [Política de Privacitat de Turso](https://turso.tech/privacy-policy)
 - **Streaming d'Esdeveniments**: [Política de Privacitat d'Aiven](https://aiven.io/privacy)
 - **Emmagatzematge Multimèdia**: [Política de Privacitat de Cloudinary](https://cloudinary.com/privacy), [Política de Privacitat de Cloudflare](https://www.cloudflare.com/privacypolicy/)

@@ -3,7 +3,7 @@ title: 'Política de Privacidad'
 description: 'Política de Privacidad de Jorbites'
 ---
 
-Última actualización: 25 de noviembre de 2026
+Última actualización: 15 de diciembre de 2026
 
 Esta Política de Privacidad explica cómo **Jorbites** ("nosotros", "nuestro" o "nos") recopila, utiliza, almacena y divulga su información personal cuando utiliza nuestro sitio web, accesible en [https://jorbites.com](https://jorbites.com) (el "Sitio Web"), y nuestros microservicios asociados (colectivamente, la "Plataforma").
 
@@ -57,7 +57,7 @@ Al tratar datos personales conforme al RGPD, nos amparamos en las siguientes bas
 
 **No** vendemos ni alquilamos sus datos personales. Compartimos datos únicamente con proveedores necesarios para operar la Plataforma:
 
-- **Alojamiento e Infraestructura**: [Vercel](https://vercel.com/legal/privacy-policy), [Hostinger](https://www.hostinger.com/privacy).
+- **Alojamiento, DNS e Infraestructura**: [Vercel](https://vercel.com/legal/privacy-policy), [Cloudflare](https://www.cloudflare.com/privacypolicy/) (DNS y registro de dominio).
 - **Bases de Datos y Caché**: [MongoDB](https://www.mongodb.com/legal/privacy-policy), [Upstash Redis](https://upstash.com/trust/privacy.pdf), [Turso](https://turso.tech/privacy-policy) (región UE para analítica anónima).
 - **Streaming de Eventos**: [Aiven](https://aiven.io/privacy) (Kafka gestionado).
 - **Almacenamiento y Entrega Multimedia**: [Cloudinary](https://cloudinary.com/privacy), [Cloudflare R2](https://www.cloudflare.com/privacypolicy/).
