@@ -3,7 +3,7 @@ title: 'Términos y Condiciones'
 description: 'Términos y Condiciones de Jorbites'
 ---
 
-Última actualización: 25 de noviembre de 2026
+Última actualización: 15 de diciembre de 2026
 
 Bienvenido a **Jorbites** ("nosotros", "nuestro" o "nos"), un proyecto comunitario independiente y de código abierto. Estos Términos y Condiciones ("Términos") rigen su acceso y uso de la plataforma Jorbites, el sitio web accesible en [https://jorbites.com](https://jorbites.com) y los servicios relacionados (colectivamente, la "Plataforma").
 
@@ -52,7 +52,7 @@ Los cursos y certificados de finalización ofrecidos en la Plataforma son recono
 
 ## 8. Enlaces de Terceros e Infraestructura
 
-La Plataforma depende de proveedores de infraestructura de terceros, incluidos [Vercel](https://vercel.com), [Hostinger](https://www.hostinger.com), [MongoDB](https://www.mongodb.com), [Cloudinary](https://cloudinary.com/), [Cloudflare R2](https://www.cloudflare.com/), [Upstash](https://www.upstash.com/), [Axiom](https://axiom.co), [Aiven](https://aiven.io/) y [Turso](https://turso.tech/). No somos responsables de la disponibilidad, políticas o contenido de sitios o servicios de terceros vinculados o integrados.
+La Plataforma depende de proveedores de infraestructura de terceros, incluidos [Vercel](https://vercel.com), [MongoDB](https://www.mongodb.com), [Cloudinary](https://cloudinary.com/), [Cloudflare](https://www.cloudflare.com/) (DNS, registro de dominio y R2), [Upstash](https://www.upstash.com/), [Axiom](https://axiom.co), [Aiven](https://aiven.io/) y [Turso](https://turso.tech/). No somos responsables de la disponibilidad, políticas o contenido de sitios o servicios de terceros vinculados o integrados.
 
 ## 9. Exclusión de Garantías y Limitación de Responsabilidad
 

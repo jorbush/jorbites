@@ -3,7 +3,7 @@ title: 'Política de Privacitat'
 description: 'Política de Privacitat de Jorbites'
 ---
 
-Última actualització: 25 de novembre de 2026
+Última actualització: 15 de desembre de 2026
 
 Aquesta Política de Privacitat explica com **Jorbites** ("nosaltres", "nostre" o "ens") recopila, utilitza, emmagatzema i divulga la vostra informació personal quan utilitzeu el nostre lloc web, accessible a [https://jorbites.com](https://jorbites.com) (el "Lloc Web"), i els nostres microserveis associats (col·lectivament, la "Plataforma").
 
@@ -57,7 +57,7 @@ En tractar dades personals d'acord amb el RGPD, ens emparem en les següents bas
 
 **No** venem ni lloguem les vostres dades personals. Compartim dades únicament amb proveïdors necessaris per operar la Plataforma:
 
-- **Allotjament i Infraestructura**: [Vercel](https://vercel.com/legal/privacy-policy), [Hostinger](https://www.hostinger.com/privacy).
+- **Allotjament, DNS i Infraestructura**: [Vercel](https://vercel.com/legal/privacy-policy), [Cloudflare](https://www.cloudflare.com/privacypolicy/) (DNS i registre de domini).
 - **Bases de Dades i Memòria Catxé**: [MongoDB](https://www.mongodb.com/legal/privacy-policy), [Upstash Redis](https://upstash.com/trust/privacy.pdf), [Turso](https://turso.tech/privacy-policy) (regió UE per a analítica anònima).
 - **Streaming d'Esdeveniments**: [Aiven](https://aiven.io/privacy) (Kafka gestionat).
 - **Emmagatzematge i Lliurament Multimèdia**: [Cloudinary](https://cloudinary.com/privacy), [Cloudflare R2](https://www.cloudflare.com/privacypolicy/).
