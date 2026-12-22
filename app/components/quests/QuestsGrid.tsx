@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import type { TFunction } from 'i18next';
 import { FiCheckCircle, FiCircle, FiClock } from 'react-icons/fi';
 import { formatDistanceToNowLocale } from '@/app/utils/date-utils';
 import Avatar from '@/app/components/utils/Avatar';
@@ -80,7 +81,7 @@ interface QuestsGridProps {
     onNavigateQuest: (questId: string) => void;
     onNavigateRecipe: (recipeId: string) => void;
     language: string;
-    t: (key: string, defaultValue?: string) => string;
+    t: TFunction;
 }
 
 export const QuestsGrid: React.FC<QuestsGridProps> = ({

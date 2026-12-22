@@ -34,7 +34,7 @@ if (typeof window !== 'undefined') {
             escapeValue: false,
         },
         // Disable resource loading on server-side
-        initImmediate: false,
+        initAsync: false,
     });
 }
 
