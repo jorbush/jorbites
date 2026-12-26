@@ -50,16 +50,16 @@ Jorbites follows a modern microservices architecture for scalability and perform
 
 ### Microservices
 
-- **[Jorbites Notifier](https://github.com/jorbush/jorbites-notifier)** (Go): Lightweight notification service with FIFO queue
-- **[Badge Forge](https://github.com/jorbush/badge_forge)** (Rust): High-performance badge and level calculation system
-- **[Pantry Keeper](https://github.com/jorbush/pantry_keeper)** (Python): Automated database backup system
-- **[Tagatoni](https://github.com/jorbush/tagatoni)** (Rust): Robust, always-running autonomous agent designed to audit and enrich posted recipes by adding missing fields for SEO and user experience.
+- **[Jorbites Notifier](https://github.com/jorbites/jorbites-notifier)** (Go): Lightweight notification service with FIFO queue
+- **[Badge Forge](https://github.com/jorbites/badge_forge)** (Rust): High-performance badge and level calculation system
+- **[Pantry Keeper](https://github.com/jorbites/pantry_keeper)** (Python): Automated database backup system
+- **[Tagatoni](https://github.com/jorbites/tagatoni)** (Rust): Robust, always-running autonomous agent designed to audit and enrich posted recipes by adding missing fields for SEO and user experience.
 
 > **Why Microservices?** This architecture overcomes Vercel's 10-second API function limitation, enabling better scalability and performance for compute-intensive operations.
 
 ### Videogames
 
-- **[Paltín Dash](https://github.com/jorbush/paltin-dash)** (React): A 3D endless runner videogame
+- **[Paltín Dash](https://github.com/jorbites/paltin-dash)** (React): A 3D endless runner videogame
 
 ## 📚 Documentation
 

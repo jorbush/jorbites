@@ -1,0 +1,36 @@
+name: Sync Organization Fork
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-org-fork
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync main to jorbites/jorbites
+    if: github.repository == 'jorbush/jorbites'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push main to jorbites/jorbites
+        env:
+          ORG_MIRROR_TOKEN: ${{ secrets.ORG_MIRROR_TOKEN }}
+        run: |
+          if [ -z "$ORG_MIRROR_TOKEN" ]; then
+            echo "ORG_MIRROR_TOKEN secret is not configured."
+            exit 1
+          fi
+          git push "https://x-access-token:${ORG_MIRROR_TOKEN}@github.com/jorbites/jorbites.git" HEAD:refs/heads/main
