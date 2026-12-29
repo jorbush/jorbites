@@ -52,6 +52,9 @@ const createMockRedis = (name: string) => {
         eval: async (_script: string, _numkeys: number, ..._args: any[]) => {
             return 1;
         },
+        ping: async () => {
+            return 'PONG';
+        },
     } as unknown as Redis;
 };
 
