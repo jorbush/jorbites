@@ -74,7 +74,7 @@ describe('<Footer />', () => {
                 label: 'Repository',
                 href: 'https://github.com/jorbush/jorbites',
             },
-            { label: 'GitHub', href: 'https://github.com/jorbush' },
+            { label: 'GitHub', href: 'https://github.com/jorbites' },
             { label: 'Instagram', href: 'https://instagram.com/jorbites' },
             { label: 'Twitter', href: 'https://x.com/jorbitesapp' },
         ];

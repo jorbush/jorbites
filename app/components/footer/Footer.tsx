@@ -24,7 +24,7 @@ const SOCIAL_LINKS = [
     },
     {
         icon: FaGithub,
-        href: 'https://github.com/jorbush',
+        href: 'https://github.com/jorbites',
         label: 'GitHub',
     },
     {
